@@ -59,7 +59,7 @@ While diagnosing the gap between 4 GB laptop runs and published `base2` figures 
 
 ## 4. Quick Start
 
-### A. Launch Honor Smartphone App (Zero-Firewall 60-Minute HTTPS Tunnel) + Laptop RTX 2050 Server
+### A. Launch Smartphone App (Zero-Firewall 60-Minute HTTPS Tunnel) + Laptop RTX 2050 Server
 ```powershell
 .\.venv\Scripts\python.exe scripts\launch_honor_phone_server.py
 ```
