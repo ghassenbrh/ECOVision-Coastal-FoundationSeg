@@ -85,7 +85,7 @@ While diagnosing the gap between 4 GB laptop runs and published `base2` figures 
 - `app/` — FastAPI backend + interactive Mahdia 16-GCP UAV Drone Survey Simulator.
 - `notebooks/` — Turnkey Google Colab SOTA GPU notebook + Kaggle multi-seed pipeline.
 - `raspberry_pi_deploy/` — Pure C++ NCNN ARM NEON benchmark suite & real Pi 4 telemetry.
-- `showcase_media/` — Auto-generated MP4, GIFs, architecture banner, and [LINKEDIN_POST_KIT.md](showcase_media/LINKEDIN_POST_KIT.md).
+- `showcase_media/` — Auto-generated MP4, GIFs, architecture banner.
 
 ## Citation & Credits
 Dataset: Seddik H., Harrazi M., Chaouachi R. S., Zaaboub N., Ouerghie R., Aouadi A. — *TUN-MED-MAR-UAV-LITTER*, RIFTSI Laboratory (ENSIT, University of Tunis) & INSTM, Zenodo DOI `10.5281/zenodo.21965497` (CC BY-NC 4.0). Code released under the [MIT License](LICENSE).
