@@ -5,24 +5,24 @@
 <title>ECOVision 4.0 — Pitch 5 Minutes (Greenathon 1.0)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-  body { background: #06101d; color: #f8fafc; overflow: hidden; }
+  body { background: #faf6f0; color: #2c241e; overflow: hidden; }
   .slide { display: none; width: 100vw; height: 100vh; padding: 42px 64px; flex-direction: column; justify-content: space-between;
-            background: radial-gradient(circle at 85% 15%, #0e2a47 0%, #06101d 65%); }
+            background: radial-gradient(circle at 85% 15%, #efe5d6 0%, #faf6f0 68%); }
   .slide.active { display: flex; }
-  .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e3a5f; padding-bottom: 14px; }
-  .pill { background: linear-gradient(135deg,#0ea5e9,#10b981); color: #04111f; font-weight: 800; padding: 6px 14px; border-radius: 99px; font-size: 0.9rem; }
-  h1 { font-size: 2.5rem; line-height: 1.18; color: #38bdf8; margin-bottom: 14px; }
-  h2 { font-size: 1.75rem; color: #38bdf8; margin-bottom: 12px; }
-  p, li { font-size: 1.12rem; line-height: 1.5; color: #e2e8f0; margin-bottom: 8px; }
+  .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dfd3c3; padding-bottom: 14px; color: #6b5e51; }
+  .pill { background: linear-gradient(135deg,#c66b47,#a66a2c); color: #ffffff; font-weight: 800; padding: 6px 14px; border-radius: 99px; font-size: 0.9rem; }
+  h1 { font-size: 2.5rem; line-height: 1.18; color: #b85d3b; margin-bottom: 14px; }
+  h2 { font-size: 1.75rem; color: #b85d3b; margin-bottom: 12px; }
+  p, li { font-size: 1.12rem; line-height: 1.5; color: #2c241e; margin-bottom: 8px; }
   ul { margin-left: 24px; }
   .cols { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; align-items: center; flex: 1; margin: 18px 0; }
-  .card { background: rgba(15,30,50,0.85); border: 1px solid #234268; border-radius: 14px; padding: 20px; }
-  img { width: 100%; max-height: 54vh; object-fit: contain; background: white; border-radius: 10px; padding: 6px; }
+  .card { background: #ffffff; border: 1px solid #dfd3c3; border-radius: 14px; padding: 20px; box-shadow: 0 4px 16px rgba(120,107,94,0.08); }
+  img { width: 100%; max-height: 54vh; object-fit: contain; background: white; border-radius: 10px; padding: 6px; border: 1px solid #dfd3c3; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 14px; }
-  .kpi { background: #0f2138; border: 1px solid #1e3a5f; border-radius: 12px; padding: 16px; text-align: center; }
-  .kpi b { display: block; font-size: 1.9rem; color: #10b981; }
-  footer { display: flex; justify-content: space-between; color: #94a3b8; font-size: 0.9rem; border-top: 1px solid #1e3a5f; padding-top: 10px; }
-  .demo-btn { display: inline-block; margin-top: 14px; background: #10b981; color: #04131d; font-weight: 800; padding: 12px 22px; border-radius: 10px; text-decoration: none; }
+  .kpi { background: #ffffff; border: 1px solid #dfd3c3; border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 2px 10px rgba(120,107,94,0.06); }
+  .kpi b { display: block; font-size: 1.9rem; color: #2f7a59; }
+  footer { display: flex; justify-content: space-between; color: #786b5e; font-size: 0.9rem; border-top: 1px solid #dfd3c3; padding-top: 10px; }
+  .demo-btn { display: inline-block; margin-top: 14px; background: #2f7a59; color: #ffffff; font-weight: 800; padding: 12px 22px; border-radius: 10px; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -31,7 +31,7 @@
   <div class="top"><span class="pill">ECOVision 4.0</span><span>GREENATHON 1.0 · ENSIT — Laboratoire RIFTSI & INSTM</span></div>
   <div style="margin:auto 0">
     <h1>Coastal-FD² : Des Modèles de Fondation au Raspberry Pi sous Drone</h1>
-    <p style="font-size:1.35rem;color:#94a3b8;max-width:980px">Distillation Duale Sans Surcoût (<b>Meta SAM 2.1 + DINOv2 ViT-S/14</b>) vers un Segmentateur Embarqué Temps Réel pour la Surveillance du Littoral Tunisien (<b>TUN-MED-MAR-UAV-LITTER</b>)</p>
+    <p style="font-size:1.35rem;color:#6b5e51;max-width:980px">Distillation Duale Sans Surcoût (<b>Meta SAM 2.1 + DINOv2 ViT-S/14</b>) vers un Segmentateur Embarqué Temps Réel pour la Surveillance du Littoral Tunisien (<b>TUN-MED-MAR-UAV-LITTER</b>)</p>
     <div class="kpis">
       <div class="kpi"><b>1,02×</b>Ratio Équilibré P1 (E = 1,000)</div>
       <div class="kpi"><b>+6,79 pts</b>Gain mIoU Test (+5,53 mAP50)</div>

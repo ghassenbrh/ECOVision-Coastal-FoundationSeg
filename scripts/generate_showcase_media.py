@@ -32,7 +32,15 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 CLASS_NAMES = ["Cardboard", "Fabrics", "Glass", "Metal", "Other", "Plastic", "Wood"]
-CLASS_RGB = [(217, 128, 42), (200, 70, 180), (80, 200, 120), (190, 190, 200), (235, 80, 50), (40, 160, 240), (145, 95, 45)]
+CLASS_RGB = [
+    (197, 155, 95),   # Cardboard - camel sand
+    (184, 93, 120),   # Fabrics - dusty rose
+    (58, 142, 102),   # Glass - sage emerald
+    (140, 130, 120),  # Metal - warm pewter
+    (200, 90, 72),    # Other - brick coral
+    (212, 136, 58),   # Plastic - golden amber (no blue!)
+    (125, 90, 60),    # Wood - walnut brown
+]
 
 # (zone, id, lat, lon, habitat) - official 16 GCPs of the RIFTSI/INSTM Mahdia campaign
 GCPS = [
@@ -54,13 +62,15 @@ GCPS = [
     ("Mahdia Tourist", "MHT-GCP02", 35.51650, 11.04750, "Sand & sea wrack"),
 ]
 
-BG = (11, 17, 30)
-PANEL = (19, 28, 46)
-ACCENT = (56, 189, 248)
-GREEN = (52, 211, 153)
-WARN = (251, 191, 36)
-TEXT = (226, 232, 240)
-MUTED = (120, 134, 158)
+BG = (250, 246, 240)          # Warm ivory / light beige
+PANEL = (255, 255, 255)       # Crisp white card
+PANEL_SOFT = (242, 234, 224)  # Soft dune sand
+BORDER = (223, 211, 195)      # Warm travertine border
+ACCENT = (184, 93, 59)        # Warm terracotta (replaces blue)
+GREEN = (47, 122, 89)         # Mediterranean sage green
+WARN = (166, 106, 44)         # Warm ochre / bronze
+TEXT = (44, 36, 30)           # Deep espresso charcoal
+MUTED = (120, 107, 94)        # Warm taupe stone
 
 
 def font(size, bold=False):
@@ -170,8 +180,8 @@ def to_bgr(pil):
     return cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
 
-def rounded(d, box, r, fill, outline=None):
-    d.rounded_rectangle(box, r, fill=fill, outline=outline, width=1)
+def rounded(d, box, r, fill, outline=None, width=2):
+    d.rounded_rectangle(box, r, fill=fill, outline=outline, width=width)
 
 
 # ------------------------------------------------------------------ MISSION
@@ -269,30 +279,30 @@ def compose(W, H, mbox, gcp_xy, pins, gi, drone_xy, frame_bgr, ins, g, cum_area,
             eco_alert, pos_ratio, flying, gi_total, scan=0.0, summary=False):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    # header
+    # header (crisp white)
     d.rectangle((0, 0, W, 68), fill=PANEL)
     d.text((30, 14), "ECOVision 4.0", font=F_L, fill=ACCENT)
     d.text((250, 22), "Coastal-FoundationSeg  |  Autonomous UAV litter survey (simulation)  |  Mahdia, Tunisia", font=F_S, fill=TEXT)
-    d.text((W - 330, 22), "Student: YOLO11n-seg 5.6 MB, 0 teacher at inference", font=F_XS, fill=MUTED)
-    d.line((0, 68, W, 68), fill=(30, 41, 59), width=2)
+    d.text((W - 340, 22), "Student: YOLO11n-seg 5.6 MB, 0 teacher at inference", font=F_XS, fill=MUTED)
+    d.line((0, 68, W, 68), fill=BORDER, width=2)
 
-    # map panel
+    # map panel (soft sand beige)
     mx0, my0, mx1, my1 = mbox
-    rounded(d, (mx0 - 10, my0 - 20, mx1 + 10, my1 + 10), 12, (14, 24, 42), (30, 41, 59))
+    rounded(d, (mx0 - 10, my0 - 20, mx1 + 10, my1 + 10), 12, PANEL_SOFT, BORDER)
     d.text((mx0, my0 - 16), "Flight map - 16 official GCPs (RIFTSI / INSTM)", font=F_SB, fill=TEXT)
     for k in range(1, 6):
         gx = mx0 + k * (mx1 - mx0) / 6
         gy = my0 + k * (my1 - my0) / 6
-        d.line((gx, my0 + 8, gx, my1), fill=(22, 34, 56))
-        d.line((mx0, gy, mx1, gy), fill=(22, 34, 56))
+        d.line((gx, my0 + 8, gx, my1), fill=(228, 218, 204))
+        d.line((mx0, gy, mx1, gy), fill=(228, 218, 204))
     # path
     for a, b in zip(gcp_xy[:-1], gcp_xy[1:]):
-        d.line((a, b), fill=(37, 99, 135), width=1)
+        d.line((a, b), fill=(204, 189, 170), width=1)
     done = gcp_xy[: gi + 1]
     if len(done) > 1:
         d.line(done, fill=ACCENT, width=3)
     for k, (x, y) in enumerate(gcp_xy):
-        col = GREEN if k <= gi else MUTED
+        col = GREEN if k <= gi else (186, 173, 158)
         d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=col)
     for (x, y, n, eco) in pins:
         d.ellipse((x - 11, y - 11, x + 11, y + 11), outline=(WARN if eco else GREEN), width=2)
@@ -300,12 +310,12 @@ def compose(W, H, mbox, gcp_xy, pins, gi, drone_xy, frame_bgr, ins, g, cum_area,
     # drone + camera footprint
     dx, dy = drone_xy
     pulse = 14 + 5 * math.sin(gi * 1.7 + scan * 6)
-    d.rectangle((dx - pulse, dy - pulse, dx + pulse, dy + pulse), outline=(251, 146, 60), width=2)
-    d.polygon([(dx, dy - 8), (dx + 7, dy + 6), (dx, dy + 2), (dx - 7, dy + 6)], fill=(255, 255, 255))
+    d.rectangle((dx - pulse, dy - pulse, dx + pulse, dy + pulse), outline=ACCENT, width=2)
+    d.polygon([(dx, dy - 9), (dx + 8, dy + 7), (dx, dy + 3), (dx - 8, dy + 7)], fill=ACCENT, outline=PANEL)
 
-    # mission stats panel
+    # mission stats panel (crisp white card)
     py0 = my1 + 28
-    rounded(d, (20, py0, mx1 + 10, 708), 12, PANEL, (30, 41, 59))
+    rounded(d, (20, py0, mx1 + 10, 708), 12, PANEL, BORDER)
     d.text((36, py0 + 8), f"GCP {gi + 1}/{gi_total}   {g[1]}", font=F_MB, fill=ACCENT)
     d.text((36, py0 + 34), f"{g[0]} | {g[4]}", font=F_XS, fill=MUTED)
     d.text((36, py0 + 58), f"{cum_items}", font=F_XL, fill=TEXT)
@@ -313,24 +323,25 @@ def compose(W, H, mbox, gcp_xy, pins, gi, drone_xy, frame_bgr, ins, g, cum_area,
     d.text((190, py0 + 58), f"{cum_area:,.0f}", font=F_XL, fill=GREEN)
     d.text((190, py0 + 104), "cm\u00b2 litter surface (est.)", font=F_XS, fill=MUTED)
     # class bars
-    tot = max(1.0, by_class.sum())
     bx = 420
     for c in range(7):
         w = int(110 * by_class[c] / max(1.0, by_class.max()))
         yy = py0 + 10 + c * 15
         d.text((bx - 2 - 62, yy - 2), CLASS_NAMES[c][:9], font=F_XS, fill=MUTED)
+        d.rectangle((bx, yy + 1, bx + 110, yy + 10), fill=PANEL_SOFT)
         d.rectangle((bx, yy + 1, bx + max(2, w), yy + 10), fill=CLASS_RGB[c])
 
-    # right panel: live frame
+    # right panel: live frame (crisp white card framing the aerial photo)
     fx, fy = 620, 78
-    rounded(d, (fx - 10, fy - 8, fx + 650, fy + 636), 12, (14, 24, 42), (30, 41, 59))
+    rounded(d, (fx - 10, fy - 8, fx + 650, fy + 636), 12, PANEL, BORDER)
     if frame_bgr is not None:
         img.paste(to_pil(cv2.resize(frame_bgr, (624, 624), interpolation=cv2.INTER_AREA)), (fx + 8, fy + 2))
-        d.text((fx + 16, fy + 8), "LIVE 640x640  |  polygon masks", font=F_XS, fill=(255, 255, 255))
+        rounded(d, (fx + 14, fy + 8, fx + 230, fy + 30), 6, (255, 251, 245), BORDER, width=1)
+        d.text((fx + 22, fy + 11), "LIVE 640x640  |  polygon masks", font=F_XS, fill=TEXT)
         if eco_alert:
-            rounded(d, (fx + 8, fy + 574, fx + 632, fy + 620), 6, (120, 53, 15), WARN)
+            rounded(d, (fx + 8, fy + 574, fx + 632, fy + 620), 6, (254, 246, 231), WARN)
             d.text((fx + 18, fy + 588), f"ECO-ALERT  Posidonia oceanica zone ({pos_ratio:.0f}% cover) - protect, do not rake",
-                   font=F_SB, fill=(254, 243, 199))
+                   font=F_SB, fill=(107, 68, 21))
     else:
         txt = "MISSION COMPLETE" if summary else "FLYING TO NEXT GCP ..."
         d.text((fx + 180, fy + 280), txt, font=F_L, fill=ACCENT if not summary else GREEN)
@@ -362,11 +373,12 @@ def pick_comparison(base, fd2, images, labels_dir, n=4, scan=70):
     return cands[:n]
 
 
-def label_bar(img_bgr, text, color=(15, 23, 42)):
+def label_bar(img_bgr, text, bg_color=(248, 243, 235), fg_color=(44, 36, 30)):
     pil = to_pil(img_bgr)
     d = ImageDraw.Draw(pil)
-    d.rectangle((0, 0, pil.width, 34), fill=color)
-    d.text((10, 6), text, font=F_SB, fill=(255, 255, 255))
+    d.rectangle((0, 0, pil.width, 36), fill=bg_color)
+    d.line((0, 36, pil.width, 36), fill=BORDER, width=2)
+    d.text((12, 7), text, font=F_SB, fill=fg_color)
     return to_bgr(pil)
 
 
@@ -374,10 +386,10 @@ def render_grid(sel, out_dir):
     rows = []
     for dlt, s2, sb, p, im, gt, ib, i2 in sel:
         cols = [
-            label_bar(im, "Raw drone frame"),
-            label_bar(draw_masks(im, [(c, pts, 1.0) for c, pts in gt], labels=False), "Ground truth (RIFTSI)", (30, 64, 175)),
-            label_bar(draw_masks(im, ib, labels=False), f"Baseline YOLO11n  (IoU {sb:.2f})", (127, 29, 29)),
-            label_bar(draw_masks(im, i2, labels=False), f"Coastal-FD2  (IoU {s2:.2f})", (6, 95, 70)),
+            label_bar(im, "Raw drone frame", (250, 246, 240), TEXT),
+            label_bar(draw_masks(im, [(c, pts, 1.0) for c, pts in gt], labels=False), "Ground truth (RIFTSI)", (239, 229, 214), (107, 68, 21)),
+            label_bar(draw_masks(im, ib, labels=False), f"Baseline YOLO11n  (IoU {sb:.2f})", (249, 232, 227), (156, 56, 38)),
+            label_bar(draw_masks(im, i2, labels=False), f"Coastal-FD2  (IoU {s2:.2f})", (229, 242, 234), (32, 87, 62)),
         ]
         rows.append(np.hstack([cv2.resize(c, (480, 480)) for c in cols]))
     grid = np.vstack(rows)
@@ -389,16 +401,17 @@ def render_grid(sel, out_dir):
 def render_wipe(sel, out_dir, size=640):
     frames = []
     for dlt, s2, sb, p, im, gt, ib, i2 in sel[:2]:
-        a = label_bar(draw_masks(im, ib, labels=False), f"Baseline YOLO11n  IoU {sb:.2f}", (127, 29, 29))
-        b = label_bar(draw_masks(im, i2, labels=False), f"Coastal-FD2 (SAM 2.1 + DINOv2)  IoU {s2:.2f}", (6, 95, 70))
+        a = label_bar(draw_masks(im, ib, labels=False), f"Baseline YOLO11n  IoU {sb:.2f}", (249, 232, 227), (156, 56, 38))
+        b = label_bar(draw_masks(im, i2, labels=False), f"Coastal-FD2 (SAM 2.1 + DINOv2)  IoU {s2:.2f}", (229, 242, 234), (32, 87, 62))
         steps = list(np.linspace(0, 1, 18)) + [1.0] * 4 + list(np.linspace(1, 0, 18)) + [0.0] * 4
         for t in steps:
             x = int(size * t)
             f = a.copy()
             f[:, :x] = b[:, :x]
-            cv2.line(f, (x, 0), (x, size), (255, 255, 255), 3)
-            cv2.circle(f, (x, size // 2), 16, (255, 255, 255), -1)
-            cv2.putText(f, "<>", (x - 11, size // 2 + 5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 2, cv2.LINE_AA)
+            cv2.line(f, (x, 0), (x, size), (245, 238, 228), 3)
+            cv2.circle(f, (x, size // 2), 16, (250, 246, 240), -1)
+            cv2.circle(f, (x, size // 2), 16, (184, 93, 59)[::-1], 2)
+            cv2.putText(f, "<>", (x - 11, size // 2 + 5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (30, 36, 44), 2, cv2.LINE_AA)
             frames.append(to_pil(cv2.resize(f, (480, 480))).convert("P", palette=Image.ADAPTIVE, colors=64))
     out_dir.mkdir(parents=True, exist_ok=True)
     frames[0].save(out_dir / "foundation_distillation_wipe_comparison.gif", save_all=True, append_images=frames[1:],
@@ -411,57 +424,66 @@ def render_banner(out_dir):
     W, H = 1600, 900
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
+    # Soft warm ivory-to-beige coastal gradient
     for y in range(H):
-        d.line((0, y, W, y), fill=(11, 17 + y // 40, 30 + y // 22))
-    d.text((70, 50), "ECOVision 4.0", font=font(64, True), fill=ACCENT)
-    d.text((70, 128), "Foundation models teach. A 5.6 MB student segments coastal litter.", font=font(34), fill=TEXT)
-    d.text((70, 176), "Coastal-FoundationSeg  |  Greenathon 1.0  |  TUN-MED-MAR-UAV-LITTER (RIFTSI, ENSIT)", font=font(22), fill=MUTED)
+        r = int(252 - (y / H) * 10)
+        g = int(249 - (y / H) * 15)
+        b = int(244 - (y / H) * 22)
+        d.line((0, y, W, y), fill=(r, g, b))
+
+    d.text((70, 48), "ECOVision 4.0", font=font(64, True), fill=ACCENT)
+    d.text((70, 126), "Foundation models teach. A 5.6 MB student segments coastal litter.", font=font(34), fill=TEXT)
+    d.text((70, 174), "Coastal-FoundationSeg  |  Greenathon 1.0  |  TUN-MED-MAR-UAV-LITTER (RIFTSI, ENSIT)", font=font(22), fill=MUTED)
 
     def box(x, y, w, h, title, lines, col):
-        rounded(d, (x, y, x + w, y + h), 18, (18, 28, 48), col)
-        d.text((x + 24, y + 18), title, font=font(26, True), fill=col)
+        # Soft sand drop shadow + crisp white card
+        rounded(d, (x + 4, y + 6, x + w + 4, y + h + 6), 18, (233, 223, 209), None, width=0)
+        rounded(d, (x, y, x + w, y + h), 18, PANEL, col, width=2)
+        d.text((x + 24, y + 18), title, font=font(25, True), fill=col)
+        d.line((x + 24, y + 56, x + w - 24, y + 56), fill=BORDER, width=1)
         for i, l in enumerate(lines):
-            d.text((x + 24, y + 66 + i * 34), l, font=font(21), fill=TEXT)
+            d.text((x + 24, y + 70 + i * 34), l, font=font(21), fill=TEXT)
 
-    box(70, 270, 440, 300, "TEACHERS (training only)", [
+    box(70, 265, 440, 305, "TEACHERS (training only)", [
         "SAM 2.1 Base -> polygon refinement",
         "DINOv2 ViT-B/14 -> patch alignment",
         "YOLO11m-seg -> neck + 320px proto",
         "7,709 leak-free base2 frames",
         "All adapters dropped at export",
     ], WARN)
-    box(580, 270, 440, 300, "MOBILE STUDENT (inference)", [
+    box(580, 265, 440, 305, "MOBILE STUDENT (inference)", [
         "YOLO11s-seg (Honor GPU) / 11n-seg",
         "Stride-2 high-res mask prototypes",
         "0 extra FLOPs from 3 teachers",
         "ONNX FP16/INT8 + TFLite FP16",
         "NCNN Vulkan FP16 (5.6 - 19 MB)",
     ], GREEN)
-    box(1090, 270, 440, 300, "HONOR PHONE EDGE AI", [
+    box(1090, 265, 440, 305, "HONOR PHONE & UAV EDGE", [
         "On-Device WebGPU + Rear Camera",
-        "NCNN Vulkan Adreno/Mali GPU",
-        "416px / 480px / 640px modes",
-        "Replaces 2.15 FPS RPi 4 bottleneck",
+        "Laptop RTX 2050: 77.9 FPS (12.8 ms)",
+        "320px / 416px / 640px modes",
+        "Raspberry Pi 4 NCNN: 2.15 FPS",
         "1-tap 60-frame phone benchmark",
     ], ACCENT)
-    for x in (515, 1025):
-        d.polygon([(x, 410), (x + 45, 410), (x + 45, 395), (x + 62, 420), (x + 45, 445), (x + 45, 430), (x, 430)], fill=ACCENT)
+    for x in (518, 1028):
+        d.polygon([(x, 410), (x + 42, 410), (x + 42, 395), (x + 58, 420), (x + 42, 445), (x + 42, 430), (x, 430)], fill=ACCENT)
 
-    # metrics strip (measured, test split, 179 images)
-    rounded(d, (70, 620, 1530, 840), 18, (18, 28, 48), (30, 41, 59))
-    d.text((100, 640), "Measured on 100% leak-free unseen test split (179 images, 0/179 MD5 leak)", font=font(24, True), fill=TEXT)
+    # metrics strip (crisp white card with warm sand border)
+    rounded(d, (74, 624, 1534, 844), 18, (233, 223, 209), None, width=0)
+    rounded(d, (70, 618, 1530, 838), 18, PANEL, BORDER, width=2)
+    d.text((100, 638), "Measured on 100% leak-free unseen test split (179 images, 0/179 MD5 leak)", font=font(24, True), fill=TEXT)
     stats = [
         ("79.5 %", "Mask mAP@50 (laptop budget)"),
         ("73.6 %", "COCO Mask mAP@75 (fusion)"),
         ("63.9 %", "COCO Mask mAP@50:95 (fusion)"),
-        ("64.3 %", "Test mIoU (best seed)"),
+        ("77.9 FPS", "RTX 2050 GPU (12.8 ms/frame)"),
     ]
     for i, (v, l) in enumerate(stats):
         x = 100 + i * 360
-        d.text((x, 695), v, font=font(46, True), fill=GREEN)
-        d.text((x, 756), l, font=font(18), fill=MUTED)
-    d.text((100, 800), "Colab SOTA Upgrade: +7,709 leak-free base2 frames + YOLO11m->YOLO11s Triple Distillation targeting 85%+ on Colab GPU.", font=font(17), fill=WARN)
-    d.text((70, 862), "github.com/ghassenbrh/ECOVision-Coastal-FoundationSeg", font=font(20), fill=MUTED)
+        d.text((x, 692), v, font=font(46, True), fill=GREEN if i < 3 else ACCENT)
+        d.text((x, 754), l, font=font(18), fill=MUTED)
+    d.text((100, 798), "Colab SOTA Upgrade: +7,709 leak-free base2 frames + YOLO11m->YOLO11s Triple Distillation targeting 85%+ on Colab GPU.", font=font(17, True), fill=WARN)
+    d.text((70, 860), "github.com/ghassenbrh/ECOVision-Coastal-FoundationSeg", font=font(20, True), fill=MUTED)
     out_dir.mkdir(parents=True, exist_ok=True)
     img.save(out_dir / "architecture_banner_linkedin.png")
     print("[banner] architecture_banner_linkedin.png")

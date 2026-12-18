@@ -8,47 +8,48 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --bg: #07111e;
-      --panel: #0f1e32;
-      --panel-2: #152842;
-      --border: #223b5e;
-      --accent: #0ea5e9;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --coral: #ef4444;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #faf6f0;
+      --panel: #ffffff;
+      --panel-2: #f3ece2;
+      --border: #dfd3c3;
+      --accent: #b85d3b;
+      --emerald: #2f7a59;
+      --amber: #b47b2b;
+      --coral: #c85a48;
+      --text: #2c241e;
+      --muted: #786b5e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
     header {
-      background: linear-gradient(90deg, #081526 0%, #0d2744 60%, #092238 100%);
+      background: linear-gradient(90deg, #ffffff 0%, #f6efe5 60%, #efe5d6 100%);
       border-bottom: 1px solid var(--border);
       padding: 14px 24px;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      box-shadow: 0 2px 10px rgba(44, 36, 30, 0.04);
     }
     .brand { display: flex; align-items: center; gap: 14px; }
     .badge-logo {
-      background: linear-gradient(135deg, #0ea5e9, #10b981);
-      color: #04101d; font-weight: 800; padding: 8px 13px; border-radius: 10px; letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #c66b47, #a66a2c);
+      color: #ffffff; font-weight: 800; padding: 8px 13px; border-radius: 10px; letter-spacing: 0.5px;
     }
-    .brand h1 { font-size: 1.18rem; font-weight: 700; }
+    .brand h1 { font-size: 1.18rem; font-weight: 700; color: var(--text); }
     .brand p { font-size: 0.82rem; color: var(--muted); }
     .engine-pill {
-      background: rgba(16, 185, 129, 0.14); border: 1px solid var(--emerald);
-      color: #6ee7b7; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      background: #edf5f0; border: 1px solid #b7d7c8;
+      color: var(--emerald); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
     }
 
     nav.tabs {
-      display: flex; gap: 8px; padding: 12px 24px; background: #0a1728; border-bottom: 1px solid var(--border);
+      display: flex; gap: 8px; padding: 12px 24px; background: #f3ece2; border-bottom: 1px solid var(--border);
     }
     .tab-btn {
       background: var(--panel); color: var(--muted); border: 1px solid var(--border);
       padding: 9px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.18s;
     }
     .tab-btn.active, .tab-btn:hover {
-      background: var(--accent); color: #04111f; border-color: var(--accent);
+      background: var(--accent); color: #ffffff; border-color: var(--accent);
     }
 
     main { padding: 20px 24px; max-width: 1560px; margin: 0 auto; }
@@ -60,51 +61,52 @@
 
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      box-shadow: 0 4px 14px rgba(120, 107, 94, 0.06);
     }
-    .card h2 { font-size: 1rem; margin-bottom: 12px; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
 
-    #map { height: 470px; width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+    #map { height: 470px; width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #f3ece2; }
 
     .controls-bar {
       display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
-      background: var(--panel-2); padding: 12px; border-radius: 10px;
+      background: var(--panel-2); padding: 12px; border-radius: 10px; border: 1px solid var(--border);
     }
     .ctrl-group { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
     .ctrl-group input, .ctrl-group select {
-      background: #081322; color: var(--text); border: 1px solid var(--border);
+      background: #ffffff; color: var(--text); border: 1px solid var(--border);
       padding: 6px 10px; border-radius: 6px; font-size: 0.85rem;
     }
     .btn {
-      background: var(--emerald); color: #04131d; border: none; padding: 9px 16px;
+      background: var(--emerald); color: #ffffff; border: none; padding: 9px 16px;
       border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.86rem;
     }
     .btn.stop { background: var(--coral); color: white; }
-    .btn.secondary { background: var(--accent); color: #04131d; }
+    .btn.secondary { background: var(--accent); color: #ffffff; }
 
     .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-    .kpi { background: var(--panel-2); border: 1px solid var(--border); padding: 11px; border-radius: 9px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); padding: 11px; border-radius: 9px; box-shadow: 0 2px 8px rgba(120, 107, 94, 0.05); }
     .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
-    .kpi .val { font-size: 1.22rem; font-weight: 800; margin-top: 3px; color: #38bdf8; }
+    .kpi .val { font-size: 1.22rem; font-weight: 800; margin-top: 3px; color: var(--accent); }
 
     .cam-view {
       width: 100%; max-height: 375px; object-fit: contain; border-radius: 9px;
-      border: 1px solid var(--border); background: #040b14;
+      border: 1px solid var(--border); background: #efe7dc;
     }
     .eco-banner {
       margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 600;
-      background: rgba(16, 185, 129, 0.13); border: 1px solid var(--emerald); color: #a7f3d0;
+      background: #edf5f0; border: 1px solid #b7d7c8; color: #20573e;
     }
     .eco-banner.warn {
-      background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fde68a;
+      background: #fef6e7; border-color: #e2c084; color: #784d12;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 10px; }
     th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 600; background: #0b1728; }
+    th { color: var(--muted); font-weight: 600; background: var(--panel-2); }
 
     .class-bars { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
     .cbar-row { display: grid; grid-template-columns: 92px 1fr 56px; align-items: center; gap: 8px; font-size: 0.8rem; }
-    .cbar-track { background: #081322; height: 10px; border-radius: 99px; overflow: hidden; }
+    .cbar-track { background: #e9dfd2; height: 10px; border-radius: 99px; overflow: hidden; }
     .cbar-fill { height: 100%; border-radius: 99px; transition: width 0.25s; }
 
     .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -152,7 +154,7 @@
           <label>Seuil Confiance</label>
           <input type="number" id="inpConf" value="0.22" step="0.05" min="0.1" max="0.9" style="width:82px" />
         </div>
-        <button class="btn secondary" onclick="resetMission()" style="margin-left:auto;background:#334155;color:#f1f5f9">↺ Réinitialiser</button>
+        <button class="btn secondary" onclick="resetMission()" style="margin-left:auto;background:#e6dacb;color:#2c241e">↺ Réinitialiser</button>
       </div>
 
       <div class="kpi-row">
@@ -178,7 +180,7 @@
         <div class="card">
           <h2>
             <span>Flux Caméra Embarquée 640×640 & Segmentation Temps Réel</span>
-            <span style="font-size:0.8rem;color:#38bdf8" id="lblFrameLatency">0 ms</span>
+            <span style="font-size:0.8rem;color:var(--accent);font-weight:700" id="lblFrameLatency">0 ms</span>
           </h2>
           <img id="uavCamImg" class="cam-view" alt="UAV Live Frame" src="" />
           <div id="ecoAlertBox" class="eco-banner">Prêt pour l'inspection côtière et la protection des banquettes de Posidonia oceanica.</div>
@@ -270,11 +272,11 @@
     function drawOfflineRadarMap(curLat, curLon) {
       if (!offlineCtx || !meta) return;
       const w = offlineCanvas.width, h = offlineCanvas.height;
-      offlineCtx.fillStyle = '#061526';
+      offlineCtx.fillStyle = '#f5efe6';
       offlineCtx.fillRect(0, 0, w, h);
 
-      // Subtle radar grid
-      offlineCtx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+      // Subtle warm sand grid
+      offlineCtx.strokeStyle = 'rgba(166, 106, 44, 0.16)';
       offlineCtx.lineWidth = 1;
       for (let x = 40; x < w; x += 60) { offlineCtx.beginPath(); offlineCtx.moveTo(x, 0); offlineCtx.lineTo(x, h); offlineCtx.stroke(); }
       for (let y = 40; y < h; y += 60) { offlineCtx.beginPath(); offlineCtx.moveTo(0, y); offlineCtx.lineTo(w, y); offlineCtx.stroke(); }
@@ -289,7 +291,7 @@
 
       // Flight trajectory
       if (flightCoords.length > 1) {
-        offlineCtx.strokeStyle = '#10b981';
+        offlineCtx.strokeStyle = '#2f7a59';
         offlineCtx.lineWidth = 2.2;
         offlineCtx.setLineDash([5, 5]);
         offlineCtx.beginPath();
@@ -304,9 +306,9 @@
       // 16 Official Mahdia GCPs
       meta.gcps.forEach(g => {
         const [gx, gy] = proj(g.lat, g.lon);
-        offlineCtx.fillStyle = '#0284c7';
+        offlineCtx.fillStyle = '#b85d3b';
         offlineCtx.beginPath(); offlineCtx.arc(gx, gy, 5, 0, Math.PI * 2); offlineCtx.fill();
-        offlineCtx.fillStyle = '#94a3b8';
+        offlineCtx.fillStyle = '#6b5e51';
         offlineCtx.font = '10px Segoe UI';
         offlineCtx.fillText(g.id, gx + 7, gy + 3);
       });
@@ -343,10 +345,10 @@
 
         meta.gcps.forEach(g => {
           L.circleMarker([g.lat, g.lon], {
-            radius: 6, color: '#38bdf8', fillColor: '#0284c7', fillOpacity: 0.85, weight: 2
+            radius: 6, color: '#fffaf3', fillColor: '#b85d3b', fillOpacity: 0.9, weight: 2
           }).addTo(map).bindPopup(`<b>${g.id}</b> — ${g.zone}<br/><small>${g.habitat}</small>`);
         });
-        flightPolyline = L.polyline([], { color: '#10b981', weight: 3, dashArray: '6, 6' }).addTo(map);
+        flightPolyline = L.polyline([], { color: '#2f7a59', weight: 3, dashArray: '6, 6' }).addTo(map);
       } else {
         // 100% Offline Coastal GIS Canvas Fallback when venue Wi-Fi is disconnected!
         const mapDiv = document.getElementById('map');

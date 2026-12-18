@@ -3,77 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b111e" />
+  <meta name="theme-color" content="#faf6f0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>ECOVision 4.0 — Honor Smartphone Edge AI</title>
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.all.min.js"></script>
   <style>
     :root {
-      --bg: #0b111e;
-      --panel: #131c2e;
-      --border: #22324f;
-      --accent: #38bdf8;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
+      --bg: #faf6f0;
+      --panel: #ffffff;
+      --panel-soft: #f3ece2;
+      --border: #dfd3c3;
+      --accent: #b85d3b;
+      --green: #2f7a59;
+      --amber: #b47b2b;
+      --rose: #c85a48;
+      --text: #2c241e;
+      --muted: #786b5e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 28px; }
     header {
-      background: rgba(19, 28, 46, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px;
       display: flex; align-items: center; justify-content: space-between;
       position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px);
+      box-shadow: 0 2px 10px rgba(44, 36, 30, 0.04);
     }
     .brand { font-weight: 800; font-size: 1.05rem; color: var(--accent); letter-spacing: 0.2px; }
     .sub { font-size: 0.72rem; color: var(--muted); }
     .pill {
-      font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
-      background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4);
+      font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: #edf5f0; color: var(--green); border: 1px solid #b7d7c8;
     }
     main { max-width: 640px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      box-shadow: 0 4px 14px rgba(120, 107, 94, 0.06);
     }
     .hud-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .stat { background: #0e1729; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .stat { background: var(--panel-soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
     .stat .val { font-size: 1.18rem; font-weight: 800; color: var(--green); }
     .stat .lbl { font-size: 0.66rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
     .viewport-wrap {
-      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #070b14;
+      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #efe7dc;
       border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
     }
     video { display: none; }
     canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
     .eco-banner {
       position: absolute; left: 8px; right: 8px; bottom: 8px;
-      background: rgba(120, 53, 15, 0.92); border: 1px solid var(--amber);
-      color: #fef3c7; padding: 7px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      background: rgba(254, 248, 235, 0.96); border: 1px solid var(--amber);
+      color: #6b4415; padding: 7px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
       display: none;
     }
     .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     button, .file-btn {
       appearance: none; border: 1px solid var(--border); border-radius: 10px;
       padding: 11px 12px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
-      background: #1b2842; color: var(--text); text-align: center; transition: 0.15s;
+      background: var(--panel-soft); color: var(--text); text-align: center; transition: 0.15s;
     }
-    button.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
-    button.bench { background: linear-gradient(135deg, #059669, #0d9488); border-color: #34d399; color: #fff; }
-    button.danger { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #fecdd3; }
+    button:hover, .file-btn:hover { background: #e8ded0; }
+    button.primary { background: linear-gradient(135deg, #c66b47, #a8502f); border-color: #a8502f; color: #fff; }
+    button.bench { background: linear-gradient(135deg, #378763, #276749); border-color: #276749; color: #fff; }
+    button.danger { background: #fbeae7; border-color: var(--rose); color: #9e3626; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     select, input[type="range"] {
-      width: 100%; background: #0e1729; color: var(--text); border: 1px solid var(--border);
-      padding: 8px; border-radius: 8px; font-size: 0.82rem;
+      width: 100%; background: var(--panel-soft); color: var(--text); border: 1px solid var(--border);
+      padding: 8px; border-radius: 8px; font-size: 0.82rem; accent-color: var(--accent);
     }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin-top: 8px; }
     label { font-size: 0.74rem; color: var(--muted); display: block; margin-bottom: 4px; }
     .log {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.74rem;
-      background: #080d18; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; color: #cbd5e1; white-space: pre-wrap; line-height: 1.45; max-height: 240px; overflow-y: auto;
+      background: var(--panel-soft); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; color: var(--text); white-space: pre-wrap; line-height: 1.45; max-height: 240px; overflow-y: auto;
     }
     .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; font-weight: 700; color: #fff; }
@@ -145,9 +149,9 @@
 
 <script>
 const CLASS_NAMES = ["Cardboard", "Fabrics", "Glass", "Metal", "Other", "Plastic", "Wood"];
-const CLASS_COLORS = ["#D9802A", "#C846B4", "#50C878", "#94A3B8", "#EB5032", "#28A0F0", "#8B5A2B"];
+const CLASS_COLORS = ["#C59B5F", "#B85D78", "#3A8E66", "#8C8278", "#C85A48", "#D4883A", "#7D5A3C"];
 const CLASS_RGBA = [
-  [217,128,42], [200,70,180], [80,200,120], [148,163,184], [235,80,50], [40,160,240], [139,90,43]
+  [197,155,95], [184,93,120], [58,142,102], [140,130,120], [200,90,72], [212,136,58], [125,90,60]
 ];
 
 const legendEl = document.getElementById("classLegend");

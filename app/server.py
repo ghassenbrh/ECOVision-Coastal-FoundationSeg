@@ -33,15 +33,15 @@ STATIC_DIR = APP_DIR / "static"
 
 CLASS_NAMES = ["Cardboard", "Fabrics", "Glass", "Metal", "Other", "Plastic", "Wood"]
 CLASS_COLORS_BGR = [
-    (42, 128, 217),   # Cardboard
-    (180, 70, 200),   # Fabrics
-    (80, 200, 120),   # Glass
-    (195, 195, 195),  # Metal
-    (50, 80, 235),    # Other
-    (240, 160, 40),   # Plastic
-    (45, 95, 145),    # Wood
+    (95, 155, 197),   # Cardboard - camel sand
+    (120, 93, 184),   # Fabrics - dusty rose
+    (102, 142, 58),   # Glass - sage emerald
+    (120, 130, 140),  # Metal - warm pewter
+    (72, 90, 200),    # Other - brick coral
+    (58, 136, 212),   # Plastic - warm golden amber (no blue!)
+    (60, 90, 125),    # Wood - walnut brown
 ]
-CLASS_COLORS_HEX = ["#D9802A", "#C846B4", "#50C878", "#94A3B8", "#EB5032", "#28A0F0", "#8B5A2B"]
+CLASS_COLORS_HEX = ["#C59B5F", "#B85D78", "#3A8E66", "#8C8278", "#C85A48", "#D4883A", "#7D5A3C"]
 
 # Approximate areal surface density (g / cm²) for coastal litter mass estimation
 AREAL_DENSITY_G_CM2 = {

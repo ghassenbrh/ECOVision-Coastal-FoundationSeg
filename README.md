@@ -4,10 +4,10 @@
 *Originated at Greenathon 1.0 · ENSIT (RIFTSI Lab & INSTM) · Dataset: [TUN-MED-MAR-UAV-LITTER](https://doi.org/10.5281/zenodo.21965497)*
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ghassenbrh/ECOVision-Coastal-FoundationSeg/blob/main/notebooks/Coastal_FoundationSeg_Google_Colab.ipynb)
-![python](https://img.shields.io/badge/python-3.10%2B-blue)
-![ultralytics](https://img.shields.io/badge/ultralytics-8.4-informational)
-![mobile](https://img.shields.io/badge/Edge%20AI-Honor%20WebGPU%20%7C%20NCNN%20Vulkan-059669)
-[![License: MIT](https://img.shields.io/badge/Code%20License-MIT-yellow.svg)](LICENSE)
+![python](https://img.shields.io/badge/python-3.10%2B-b85d3b)
+![ultralytics](https://img.shields.io/badge/ultralytics-8.4-a66a2c)
+![mobile](https://img.shields.io/badge/Edge%20AI-Honor%20WebGPU%20%7C%20NCNN%20Vulkan-2f7a59)
+[![License: MIT](https://img.shields.io/badge/Code%20License-MIT-c59b5f.svg)](LICENSE)
 
 ![UAV mission demo](showcase_media/uav_mahdia_mission_demo.gif)
 
