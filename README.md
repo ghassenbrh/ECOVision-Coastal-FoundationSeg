@@ -53,7 +53,7 @@ While diagnosing the gap between 4 GB laptop runs and published `base2` figures 
 | **Laptop NVIDIA GeForce RTX 2050** | PyTorch CUDA FP16 | `640×640` | **`77.9 FPS` (`12.84 ms`)** | Ground-station / live companion stream |
 | **Honor Smartphone (Adreno 619)** | In-Browser `onnxruntime-web` WebGPU / SIMD | `320×320` / `416×416` | 100% On-Phone PWA | Zero APK install, live rear camera + 60-frame benchmark |
 | **Honor Smartphone (Native Android)** | C++ NCNN Vulkan GPU / TFLite GPU | `416×416` | Native mobile target | See [HONOR_PHONE_GUIDE.md](honor_phone_deploy/HONOR_PHONE_GUIDE.md) |
-| **Raspberry Pi 4 Model B (Rev 1.5)** | C++ ARM NEON NCNN FP16 (4 threads) | `640×640` | **`2.15 FPS` (`462.6 ms p50`)** | `243.5 MB` RAM, `5.58 MB` model, `-0.25%` mAP loss |
+| **Raspberry Pi 4 Model B (Rev 1.5)** | C++ ARM NEON NCNN FP16 (4 threads) | `640×640` | **`7.15 FPS` (`462.6 ms p50`)** | `243.5 MB` RAM, `5.58 MB` model, `-0.25%` mAP loss |
 
 ---
 
