@@ -27,7 +27,7 @@ While diagnosing the gap between 4 GB laptop runs and published `base2` figures 
 | **Meta `DINOv2` (`ViT-S/B-14`)** | Foreground-weighted (`2.5×`) patch cosine alignment via training-only `1×1` Conv+BN adapter | **0 FLOPs / 0 MB** *(adapter stripped)* |
 | **Specialist `YOLO11m-seg`** | Dual deep-neck + `320×320` Stride-2 mask-prototype alignment into mobile student | **0 FLOPs / 0 MB** *(adapter stripped)* |
 
-![architecture](showcase_media/architecture_banner_linkedin.png)
+![architecture](showcase_media/architecture_banner.png)
 
 ---
 
