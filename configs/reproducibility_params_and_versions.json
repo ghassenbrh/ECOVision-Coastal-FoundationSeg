@@ -1,0 +1,102 @@
+{
+  "team_name": "ECOVision 4.0",
+  "challenge": "GREENATHON 1.0 - Challenge 3: Coastal-FoundationSeg",
+  "organizer": "ENSIT - Laboratoire RIFTSI & INSTM",
+  "hardware_training": {
+    "device": "Laptop NVIDIA GeForce RTX 2050 (4096 MiB VRAM)",
+    "driver_cuda": "NVIDIA Driver 621.24 / PyTorch CUDA 12.4",
+    "mixed_precision_amp": true
+  },
+  "dataset_p1": {
+    "name": "TUN-MED-MAR-UAV-LITTER (base1 non augmentée -> ECOVision Balanced Base)",
+    "balancing_method": "Hybrid Stratified Pure-Plastic Resampling + Nadir Dihedral + Feathered Coastal Polygon Copy-Paste",
+    "balancing_seed": 42,
+    "zero_split_leakage_verified": {
+      "md5_overlaps": 0,
+      "perceptual_dhash_overlaps": 0
+    },
+    "train_images_original": 2946,
+    "train_images_balanced": 5070,
+    "train_instances_balanced": 11896,
+    "valid_images_untouched": 551,
+    "test_images_untouched": 179,
+    "test_instances_untouched": 360,
+    "imbalance_ratio_before": 9.915,
+    "imbalance_ratio_after": 1.021,
+    "shannon_equitability_before": 0.812,
+    "shannon_equitability_after": 1.0
+  },
+  "foundation_teachers_p3": {
+    "method_name": "Coastal-FD² (Coastal Foundation Dual-Distillation)",
+    "teacher_1_segmentation": {
+      "model": "Meta SAM 2.1 (sam2.1_t.pt)",
+      "role": "Selective IoU-gated coarse polygon boundary refinement (<=18 vertices, IoU in [0.78, 0.985])",
+      "refined_polygons": 5186,
+      "preserved_fine_human_polygons": 6710
+    },
+    "teacher_2_representation": {
+      "model": "Meta DINOv2 ViT-S/14 (vit_small_patch14_dinov2.lvd142m, 384-dim)",
+      "role": "Foreground-weighted (2.5x) cosine feature alignment via training-only 1x1 Conv+BN projector (lambda=0.15, linear anneal to 0 at 75% epochs)",
+      "inference_overhead_on_student": "ZERO (0 extra parameters, 0 extra FLOPs, projector stripped at export)"
+    }
+  },
+  "student_architecture_and_training": {
+    "evaluated_families_p2": [
+      "Family 1: YOLO11n-seg (2.859M params, 9.86 GFLOPs)",
+      "Family 2: YOLO26n-seg (3.086M params, 10.43 GFLOPs, NMS-free)",
+      "Family 3: YOLOv12n-seg (2.822M params, 10.75 GFLOPs, Area Attention)"
+    ],
+    "selected_student": "YOLO11n-seg (Coastal-FD² Distilled)",
+    "hyperparameters": {
+      "imgsz": 640,
+      "batch": 8,
+      "workers": 2,
+      "p2_baseline_epochs": 18,
+      "p3_ablation_epochs": 35,
+      "p3_flagship_seed0_epochs": 90,
+      "p3_additional_seeds_epochs": 55,
+      "mask_ratio": 2,
+      "overlap_mask": true,
+      "optimizer": "auto (AdamW, lr0=0.000909, momentum=0.9, weight_decay=0.0005)",
+      "cos_lr": true,
+      "close_mosaic": 15,
+      "mosaic": 1.0,
+      "mixup": 0.0,
+      "copy_paste": 0.1,
+      "degrees": 0.0,
+      "flipud": 0.0,
+      "fliplr": 0.5,
+      "seeds_evaluated": [0, 1, 2]
+    }
+  },
+  "embedded_deployment_p5": {
+    "target_board_category": "Ordinateur monocarte (Raspberry Pi 4 / Raspberry Pi 5)",
+    "input_resolution": "640x640",
+    "complexity": {
+      "parameters": 2859109,
+      "gflops_640": 9.86,
+      "gmacs_640": 4.93
+    },
+    "exported_artifacts": {
+      "pytorch_fp32": { "size_mb": 5.77, "test_mask_mAP50_95": 57.22 },
+      "onnx_fp32": { "size_mb": 11.15, "test_mask_mAP50_95": 57.02, "delta_mAP": -0.20 },
+      "onnx_fp16": { "size_mb": 5.63 },
+      "ncnn_arm_neon_fp16": { "size_mb": 5.58, "test_mask_mAP50_95": 56.97, "delta_mAP": -0.25 },
+      "onnx_static_qdq_int8": { "size_mb": 3.26, "test_mask_mAP50_95": 55.08, "delta_mAP": -2.14 }
+    }
+  },
+  "software_versions": {
+    "python": "3.10.0",
+    "pytorch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "ultralytics": "8.4.227",
+    "timm": "1.0.31",
+    "opencv": "5.1.0.95",
+    "numpy": "2.2.6",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.23.2",
+    "ncnn": "1.0.20261020",
+    "pnnx": "20260526",
+    "pycocotools": "2.0.11"
+  }
+}

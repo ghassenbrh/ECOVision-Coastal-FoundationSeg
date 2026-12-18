@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECOVision 4.0 — Coastal-FoundationSeg UAV Mission Control</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #07111e;
+      --panel: #0f1e32;
+      --panel-2: #152842;
+      --border: #223b5e;
+      --accent: #0ea5e9;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --coral: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header {
+      background: linear-gradient(90deg, #081526 0%, #0d2744 60%, #092238 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .badge-logo {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #04101d; font-weight: 800; padding: 8px 13px; border-radius: 10px; letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 1.18rem; font-weight: 700; }
+    .brand p { font-size: 0.82rem; color: var(--muted); }
+    .engine-pill {
+      background: rgba(16, 185, 129, 0.14); border: 1px solid var(--emerald);
+      color: #6ee7b7; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    }
+
+    nav.tabs {
+      display: flex; gap: 8px; padding: 12px 24px; background: #0a1728; border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.18s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--accent); color: #04111f; border-color: var(--accent);
+    }
+
+    main { padding: 20px 24px; max-width: 1560px; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .grid-uav { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    @media (max-width: 1100px) { .grid-uav { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+
+    #map { height: 470px; width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+
+    .controls-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
+      background: var(--panel-2); padding: 12px; border-radius: 10px;
+    }
+    .ctrl-group { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
+    .ctrl-group input, .ctrl-group select {
+      background: #081322; color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 6px; font-size: 0.85rem;
+    }
+    .btn {
+      background: var(--emerald); color: #04131d; border: none; padding: 9px 16px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.86rem;
+    }
+    .btn.stop { background: var(--coral); color: white; }
+    .btn.secondary { background: var(--accent); color: #04131d; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--panel-2); border: 1px solid var(--border); padding: 11px; border-radius: 9px; }
+    .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 1.22rem; font-weight: 800; margin-top: 3px; color: #38bdf8; }
+
+    .cam-view {
+      width: 100%; max-height: 375px; object-fit: contain; border-radius: 9px;
+      border: 1px solid var(--border); background: #040b14;
+    }
+    .eco-banner {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 600;
+      background: rgba(16, 185, 129, 0.13); border: 1px solid var(--emerald); color: #a7f3d0;
+    }
+    .eco-banner.warn {
+      background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fde68a;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 10px; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; background: #0b1728; }
+
+    .class-bars { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .cbar-row { display: grid; grid-template-columns: 92px 1fr 56px; align-items: center; gap: 8px; font-size: 0.8rem; }
+    .cbar-track { background: #081322; height: 10px; border-radius: 99px; overflow: hidden; }
+    .cbar-fill { height: 100%; border-radius: 99px; transition: width 0.25s; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 1000px) { .gallery-grid { grid-template-columns: 1fr; } }
+    .gallery-grid img { width: 100%; border-radius: 9px; border: 1px solid var(--border); background: white; padding: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="badge-logo">ECOVision 4.0</div>
+      <div>
+        <h1>Coastal-FoundationSeg · UAV Autonomous Mission & Edge Studio</h1>
+        <p>GREENATHON 1.0 (ENSIT — Laboratoire RIFTSI & INSTM) · Distillation SAM 2.1 + DINOv2 → Raspberry Pi</p>
+      </div>
+    </div>
+    <div class="engine-pill" id="engineStatus">Chargement moteur...</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('uav', this)">1. Simulation Mission Drone UAV (+10 Bonus)</button>
+    <button class="tab-btn" onclick="switchTab('inspector', this)">2. Testeur Live 640×640 (Images / Thermique)</button>
+    <button class="tab-btn" onclick="switchTab('science', this)">3. Résultats Scientifiques P1–P6 & Courbe de Pareto</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: UAV DRONE SIMULATION -->
+    <section id="tab-uav" class="tab-pane active">
+      <div class="controls-bar">
+        <button class="btn" id="btnStartMission" onclick="toggleMission()">▶ Lancer Mission Drone Mahdia</button>
+        <button class="btn secondary" onclick="stepMissionOnce()">⏭ Frame Suivante</button>
+        <div class="ctrl-group">
+          <label>Protocole d'Altitude RIFTSI</label>
+          <select id="selAltitude">
+            <option value="5">Collecte Fine : 5 m (GSD ~0.35 cm/px)</option>
+            <option value="15" selected>Cartographie Auto : 15 m (Tuilage 50%)</option>
+            <option value="22">Surveillance Rapide : 22 m (Tuilage 50%)</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label>Recouvrement Tuilage (%)</label>
+          <input type="number" id="inpOverlap" value="50" min="0" max="80" style="width:82px" />
+        </div>
+        <div class="ctrl-group">
+          <label>Seuil Confiance</label>
+          <input type="number" id="inpConf" value="0.22" step="0.05" min="0.1" max="0.9" style="width:82px" />
+        </div>
+        <button class="btn secondary" onclick="resetMission()" style="margin-left:auto;background:#334155;color:#f1f5f9">↺ Réinitialiser</button>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Waypoints / Tuiles 640×640</div><div class="val" id="kpiWaypoints">0</div></div>
+        <div class="kpi"><div class="lbl">Déchets Détectés ( Cumul )</div><div class="val" id="kpiObjects">0</div></div>
+        <div class="kpi"><div class="lbl">Surface Pollution (Dédupliquée)</div><div class="val" id="kpiArea">0 cm²</div></div>
+        <div class="kpi"><div class="lbl">Temps de calcul Pi 4 (mesuré, cumul)</div><div class="val" id="kpiEnergy">0.0 s</div></div>
+      </div>
+
+      <div class="grid-uav">
+        <div class="card">
+          <h2>
+            <span>Carte SIG Côtière — 16 Points de Contrôle (GCP) Mahdia / INSTM</span>
+            <span style="font-size:0.78rem;color:var(--muted)" id="lblCurrentGCP">En attente de décollage</span>
+          </h2>
+          <div id="map"></div>
+          <div style="margin-top:12px">
+            <h2 style="font-size:0.9rem">Répartition Cumulée par Matériau (7 Classes Globales)</h2>
+            <div class="class-bars" id="classBreakdown"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Flux Caméra Embarquée 640×640 & Segmentation Temps Réel</span>
+            <span style="font-size:0.8rem;color:#38bdf8" id="lblFrameLatency">0 ms</span>
+          </h2>
+          <img id="uavCamImg" class="cam-view" alt="UAV Live Frame" src="" />
+          <div id="ecoAlertBox" class="eco-banner">Prêt pour l'inspection côtière et la protection des banquettes de Posidonia oceanica.</div>
+          <table>
+            <thead>
+              <tr><th>Classe</th><th>Confiance</th><th>Sommets</th><th>Surface (cm²)</th><th>Masse est. (g)</th></tr>
+            </thead>
+            <tbody id="uavDetTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE IMAGE UPLOAD INSPECTOR -->
+    <section id="tab-inspector" class="tab-pane">
+      <div class="grid-uav">
+        <div class="card">
+          <h2>Inspecteur Interactif — Uploader une Image Drone (RGB ou Thermique)</h2>
+          <div class="controls-bar">
+            <input type="file" id="fileUpload" accept="image/*" />
+            <div class="ctrl-group">
+              <label>Altitude prise de vue (m)</label>
+              <input type="number" id="upAlt" value="5.0" step="1" min="2" max="30" style="width:85px" />
+            </div>
+            <button class="btn" onclick="runUploadSegmentation()">Segmenter Upload</button>
+            <button class="btn secondary" onclick="runPresetSample(0)">Test #1</button>
+            <button class="btn secondary" onclick="runPresetSample(5)">Test #2</button>
+            <button class="btn secondary" onclick="runPresetSample(14)">Test #3</button>
+            <button class="btn secondary" onclick="runPresetSample(28)">Test #4</button>
+          </div>
+          <img id="uploadResultImg" class="cam-view" style="max-height:460px" alt="Aperçu Segmentation" />
+        </div>
+        <div class="card">
+          <h2>Rapport d'Analyse Surfacique & Géométrie Polygonale</h2>
+          <div id="uploadSummary" class="eco-banner" style="margin-bottom:12px">Importez une image côtière pour mesurer chaque déchet au centimètre carré près.</div>
+          <table>
+            <thead>
+              <tr><th>Matériau</th><th>Score</th><th>Sommets Polygone</th><th>Surface (cm²)</th><th>Masse est. (g)</th></tr>
+            </thead>
+            <tbody id="uploadTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: P1-P6 SCIENTIFIC GALLERY -->
+    <section id="tab-science" class="tab-pane">
+      <div class="gallery-grid">
+        <div class="card">
+          <h2>P1 — Équilibrage Obligatoire des Classes (Ratio 9.92× → 1.02×, Équitabilité 1.000)</h2>
+          <img src="/outputs/p1_data_audit/p1_class_balance_before_after.png" alt="P1 Class Balance" />
+        </div>
+        <div class="card">
+          <h2>P6 — Courbe de Pareto Automatique Précision – Latence – Énergie (Raspberry Pi)</h2>
+          <img src="/outputs/p6_automl_agent/p6_pareto_precision_latency_energy.png" alt="P6 Pareto Frontier" />
+        </div>
+        <div class="card">
+          <h2>P3 & P6 — Étude d'Ablation & Rigueur Statistique Multi-Seeds (Coastal-FD²)</h2>
+          <img src="/outputs/p6_automl_agent/p6_ablation_and_multiseed_summary.png" alt="P3 Ablation Multi-seed" />
+        </div>
+        <div class="card">
+          <h2>P6 — Schéma du Workflow Agent Scientifique AutoML & n8n</h2>
+          <img src="/outputs/p6_automl_agent/p6_agent_workflow_diagram.png" alt="P6 Workflow Diagram" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let map = null, droneMarker = null, flightPolyline = null;
+    let offlineCanvas = null, offlineCtx = null;
+    let flightCoords = [];
+    let detMarkers = [];
+    let offlineDetections = [];
+    let meta = null;
+    let missionTimer = null;
+    let curStep = 0;
+    let cumObjects = 0, cumArea = 0, cumEnergy = 0;
+    let classCounts = {};
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+      if (name === 'uav' && map) setTimeout(() => map.invalidateSize(), 120);
+    }
+
+    function drawOfflineRadarMap(curLat, curLon) {
+      if (!offlineCtx || !meta) return;
+      const w = offlineCanvas.width, h = offlineCanvas.height;
+      offlineCtx.fillStyle = '#061526';
+      offlineCtx.fillRect(0, 0, w, h);
+
+      // Subtle radar grid
+      offlineCtx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+      offlineCtx.lineWidth = 1;
+      for (let x = 40; x < w; x += 60) { offlineCtx.beginPath(); offlineCtx.moveTo(x, 0); offlineCtx.lineTo(x, h); offlineCtx.stroke(); }
+      for (let y = 40; y < h; y += 60) { offlineCtx.beginPath(); offlineCtx.moveTo(0, y); offlineCtx.lineTo(w, y); offlineCtx.stroke(); }
+
+      const lats = meta.gcps.map(g => g.lat), lons = meta.gcps.map(g => g.lon);
+      const minLat = Math.min(...lats) - 0.02, maxLat = Math.max(...lats) + 0.02;
+      const minLon = Math.min(...lons) - 0.02, maxLon = Math.max(...lons) + 0.02;
+      const proj = (lat, lon) => [
+        40 + ((lon - minLon) / (maxLon - minLon)) * (w - 80),
+        h - 35 - ((lat - minLat) / (maxLat - minLat)) * (h - 70)
+      ];
+
+      // Flight trajectory
+      if (flightCoords.length > 1) {
+        offlineCtx.strokeStyle = '#10b981';
+        offlineCtx.lineWidth = 2.2;
+        offlineCtx.setLineDash([5, 5]);
+        offlineCtx.beginPath();
+        flightCoords.forEach((pt, i) => {
+          const [px, py] = proj(pt[0], pt[1]);
+          if (i === 0) offlineCtx.moveTo(px, py); else offlineCtx.lineTo(px, py);
+        });
+        offlineCtx.stroke();
+        offlineCtx.setLineDash([]);
+      }
+
+      // 16 Official Mahdia GCPs
+      meta.gcps.forEach(g => {
+        const [gx, gy] = proj(g.lat, g.lon);
+        offlineCtx.fillStyle = '#0284c7';
+        offlineCtx.beginPath(); offlineCtx.arc(gx, gy, 5, 0, Math.PI * 2); offlineCtx.fill();
+        offlineCtx.fillStyle = '#94a3b8';
+        offlineCtx.font = '10px Segoe UI';
+        offlineCtx.fillText(g.id, gx + 7, gy + 3);
+      });
+
+      // Detected litter points
+      offlineDetections.forEach(d => {
+        const [dx, dy] = proj(d.lat, d.lon);
+        offlineCtx.fillStyle = d.color;
+        offlineCtx.beginPath(); offlineCtx.arc(dx, dy, 4.5, 0, Math.PI * 2); offlineCtx.fill();
+      });
+
+      // Active UAV position
+      if (curLat !== undefined) {
+        const [ux, uy] = proj(curLat, curLon);
+        offlineCtx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+        offlineCtx.strokeRect(ux - 16, uy - 16, 32, 32);
+        offlineCtx.fillStyle = '#ef4444';
+        offlineCtx.beginPath(); offlineCtx.arc(ux, uy, 7, 0, Math.PI * 2); offlineCtx.fill();
+      }
+    }
+
+    async function initApp() {
+      const res = await fetch('/api/metadata');
+      meta = await res.json();
+      document.getElementById('engineStatus').textContent = meta.engine;
+      meta.classes.forEach(c => { classCounts[c.name] = 0; });
+      renderClassBars();
+
+      if (typeof window.L !== 'undefined') {
+        map = L.map('map').setView([35.335, 11.085], 11);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Esri Satellite · RIFTSI & INSTM Mahdia 16 GCPs'
+        }).addTo(map);
+
+        meta.gcps.forEach(g => {
+          L.circleMarker([g.lat, g.lon], {
+            radius: 6, color: '#38bdf8', fillColor: '#0284c7', fillOpacity: 0.85, weight: 2
+          }).addTo(map).bindPopup(`<b>${g.id}</b> — ${g.zone}<br/><small>${g.habitat}</small>`);
+        });
+        flightPolyline = L.polyline([], { color: '#10b981', weight: 3, dashArray: '6, 6' }).addTo(map);
+      } else {
+        // 100% Offline Coastal GIS Canvas Fallback when venue Wi-Fi is disconnected!
+        const mapDiv = document.getElementById('map');
+        offlineCanvas = document.createElement('canvas');
+        offlineCanvas.width = mapDiv.clientWidth || 720;
+        offlineCanvas.height = 468;
+        offlineCanvas.style.width = '100%';
+        offlineCanvas.style.height = '100%';
+        mapDiv.appendChild(offlineCanvas);
+        offlineCtx = offlineCanvas.getContext('2d');
+        drawOfflineRadarMap();
+      }
+
+      stepMissionOnce();
+    }
+
+    function renderClassBars() {
+      if (!meta) return;
+      const total = Math.max(1, Object.values(classCounts).reduce((a, b) => a + b, 0));
+      const container = document.getElementById('classBreakdown');
+      container.innerHTML = meta.classes.map(c => {
+        const cnt = classCounts[c.name] || 0;
+        const pct = ((cnt / total) * 100).toFixed(0);
+        return `<div class="cbar-row">
+          <span>${c.name}</span>
+          <div class="cbar-track"><div class="cbar-fill" style="width:${pct}%;background:${c.color}"></div></div>
+          <span style="text-align:right;font-weight:700">${cnt}</span>
+        </div>`;
+      }).join('');
+    }
+
+    async function stepMissionOnce() {
+      const alt = parseFloat(document.getElementById('selAltitude').value || '15');
+      const ov = parseFloat(document.getElementById('inpOverlap').value || '50');
+      const conf = parseFloat(document.getElementById('inpConf').value || '0.22');
+
+      const res = await fetch(`/api/uav-step?step=${curStep}&altitude_m=${alt}&overlap_pct=${ov}&conf=${conf}`);
+      const data = await res.json();
+      if (data.error) return;
+      curStep++;
+
+      const tel = data.uav_telemetry;
+      cumObjects += data.num_instances;
+      cumArea += tel.deduplicated_area_cm2;
+      cumEnergy += tel.rpi_companion_latency_ms / 1000.0;
+
+      document.getElementById('kpiWaypoints').textContent = curStep;
+      document.getElementById('kpiObjects').textContent = cumObjects;
+      document.getElementById('kpiArea').textContent = cumArea.toFixed(0) + ' cm²';
+      document.getElementById('kpiEnergy').textContent = cumEnergy.toFixed(1) + ' s';
+      document.getElementById('lblCurrentGCP').textContent = `${tel.gcp_id} (${tel.zone}) · Alt ${tel.altitude_m}m`;
+      document.getElementById('lblFrameLatency').textContent = `${data.latency_ms} ms · Posidonia ${data.posidonia_coverage_pct}%`;
+      document.getElementById('uavCamImg').src = data.annotated_image_b64;
+
+      const ecoBox = document.getElementById('ecoAlertBox');
+      ecoBox.textContent = data.eco_recommendation;
+      ecoBox.className = data.posidonia_coverage_pct >= 18 && data.num_instances > 0 ? 'eco-banner warn' : 'eco-banner';
+
+      document.getElementById('uavDetTable').innerHTML = data.instances.map(it => {
+        classCounts[it.class_name] = (classCounts[it.class_name] || 0) + 1;
+        return `<tr>
+          <td><b>${it.class_name}</b></td>
+          <td>${(it.confidence * 100).toFixed(1)}%</td>
+          <td>${it.vertices}</td>
+          <td>${it.area_cm2}</td>
+          <td>${it.est_mass_g}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" style="color:var(--muted)">Aucun déchet sur cette tuile côtière</td></tr>';
+      renderClassBars();
+
+      const latlng = [tel.lat, tel.lon];
+      flightCoords.push(latlng);
+      if (map && flightPolyline) {
+        flightPolyline.setLatLngs(flightCoords);
+        if (!droneMarker) {
+          droneMarker = L.circleMarker(latlng, { radius: 9, color: '#ffffff', fillColor: '#ef4444', fillOpacity: 1, weight: 3 }).addTo(map);
+        } else {
+          droneMarker.setLatLng(latlng);
+        }
+        if (data.num_instances > 0) {
+          const topCls = data.instances[0].class_name;
+          const clsObj = meta.classes.find(c => c.name === topCls);
+          const m = L.circleMarker([tel.lat + (Math.random()-0.5)*0.0002, tel.lon + (Math.random()-0.5)*0.0002], {
+            radius: 5, color: '#04101d', fillColor: clsObj ? clsObj.color : '#f59e0b', fillOpacity: 0.95, weight: 1
+          }).addTo(map).bindPopup(`<b>${tel.gcp_id}</b>: ${data.num_instances} déchets (${tel.deduplicated_area_cm2} cm²)`);
+          detMarkers.push(m);
+        }
+        map.panTo(latlng, { animate: true });
+      } else if (offlineCtx) {
+        if (data.num_instances > 0) {
+          const topCls = data.instances[0].class_name;
+          const clsObj = meta.classes.find(c => c.name === topCls);
+          offlineDetections.push({ lat: tel.lat, lon: tel.lon, color: clsObj ? clsObj.color : '#f59e0b' });
+        }
+        drawOfflineRadarMap(tel.lat, tel.lon);
+      }
+    }
+
+    function toggleMission() {
+      const btn = document.getElementById('btnStartMission');
+      if (missionTimer) {
+        clearInterval(missionTimer);
+        missionTimer = null;
+        btn.textContent = '▶ Reprendre Mission Drone';
+        btn.classList.remove('stop');
+      } else {
+        btn.textContent = '⏸ Pause Mission Drone';
+        btn.classList.add('stop');
+        stepMissionOnce();
+        missionTimer = setInterval(stepMissionOnce, 1800);
+      }
+    }
+
+    function resetMission() {
+      if (missionTimer) toggleMission();
+      curStep = 0; cumObjects = 0; cumArea = 0; cumEnergy = 0;
+      flightCoords = [];
+      offlineDetections = [];
+      if (flightPolyline) flightPolyline.setLatLngs([]);
+      if (map) detMarkers.forEach(m => map.removeLayer(m));
+      detMarkers = [];
+      if (offlineCtx) drawOfflineRadarMap();
+      if (meta) meta.classes.forEach(c => { classCounts[c.name] = 0; });
+      renderClassBars();
+      document.getElementById('kpiWaypoints').textContent = '0';
+      document.getElementById('kpiObjects').textContent = '0';
+      document.getElementById('kpiArea').textContent = '0 cm²';
+      document.getElementById('kpiEnergy').textContent = '0.0 s';
+    }
+
+    async function runPresetSample(idx) {
+      const alt = document.getElementById('upAlt').value || '5.0';
+      const res = await fetch(`/api/segment-sample?index=${idx}&altitude_m=${alt}&conf=0.20`);
+      const data = await res.json();
+      if (data.error) return;
+      document.getElementById('uploadResultImg').src = data.annotated_image_b64;
+      document.getElementById('uploadSummary').textContent =
+        `[${data.sample_name}] ${data.num_instances} objets segmentés en ${data.latency_ms} ms | Surface : ${data.total_litter_area_cm2} cm² (~${data.total_est_mass_g} g) | ${data.eco_recommendation}`;
+      document.getElementById('uploadTable').innerHTML = data.instances.map(it => `
+        <tr><td><b>${it.class_name}</b></td><td>${(it.confidence*100).toFixed(1)}%</td><td>${it.vertices}</td><td>${it.area_cm2}</td><td>${it.est_mass_g}</td></tr>
+      `).join('');
+    }
+
+    async function runUploadSegmentation() {
+      const inp = document.getElementById('fileUpload');
+      if (!inp.files.length) return alert('Choisissez une image drone (JPG/PNG) !');
+      const fd = new FormData();
+      fd.append('file', inp.files[0]);
+      fd.append('altitude_m', document.getElementById('upAlt').value || '5.0');
+      fd.append('conf', '0.20');
+      const res = await fetch('/api/segment-upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      document.getElementById('uploadResultImg').src = data.annotated_image_b64;
+      document.getElementById('uploadSummary').textContent =
+        `${data.num_instances} objets segmentés en ${data.latency_ms} ms | Surface totale : ${data.total_litter_area_cm2} cm² (~${data.total_est_mass_g} g) | ${data.eco_recommendation}`;
+      document.getElementById('uploadTable').innerHTML = data.instances.map(it => `
+        <tr><td><b>${it.class_name}</b></td><td>${(it.confidence*100).toFixed(1)}%</td><td>${it.vertices}</td><td>${it.area_cm2}</td><td>${it.est_mass_g}</td></tr>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

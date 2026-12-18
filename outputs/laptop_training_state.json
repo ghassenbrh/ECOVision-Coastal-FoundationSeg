@@ -1,0 +1,97 @@
+{
+  "completed_stages": {
+    "P2_YOLO26n_Baseline": {
+      "best_pt": "C:\\Users\\User\\Desktop\\Greenathon1.0\\runs\\p2_baselines\\P2_YOLO26n_Baseline\\weights\\best.pt",
+      "mask_mAP50_95": 55.29,
+      "mask_mAP50": 75.9,
+      "box_mAP50_95": 63.31,
+      "mIoU": 62.69,
+      "params_m": 3.086,
+      "gflops": 10.43,
+      "model_size_mb": 6.31
+    },
+    "P2_YOLO11n_Baseline": {
+      "best_pt": "C:\\Users\\User\\Desktop\\Greenathon1.0\\runs\\p2_baselines\\P2_YOLO11n_Baseline\\weights\\best.pt",
+      "mask_mAP50_95": 54.3,
+      "mask_mAP50": 73.92,
+      "box_mAP50_95": 62.95,
+      "mIoU": 57.55,
+      "params_m": 2.859,
+      "gflops": 9.86,
+      "model_size_mb": 5.76
+    },
+    "P2_YOLOv12n_Baseline": {
+      "best_pt": "C:\\Users\\User\\Desktop\\Greenathon1.0\\runs\\p2_baselines\\P2_YOLOv12n_Baseline\\weights\\best.pt",
+      "mask_mAP50_95": 27.01,
+      "mask_mAP50": 43.03,
+      "box_mAP50_95": 31.06,
+      "mIoU": 29.29,
+      "params_m": 2.822,
+      "gflops": 10.75,
+      "model_size_mb": 5.77
+    },
+    "P3_SAM2_Refine": {
+      "teacher": "sam2.1_t.pt",
+      "iou_gate": [
+        0.78,
+        0.985
+      ],
+      "processed_train_images": 5045,
+      "sam2_refined_polygons": 5186,
+      "kept_human_polygons": 6710,
+      "refinement_rate_percent": 43.59
+    },
+    "P3_A1_SAM2_Only": {
+      "best_pt": "C:\\Users\\User\\Desktop\\Greenathon1.0\\runs\\p3_ablation\\P3_A1_SAM2_Only\\weights\\best.pt",
+      "mask_mAP50_95": 54.07,
+      "mask_mAP50": 75.86,
+      "box_mAP50_95": 62.34,
+      "mIoU": 59.43,
+      "params_m": 2.859,
+      "gflops": 9.86,
+      "model_size_mb": 5.76
+    },
+    "P3_A2_SAM2_Stride2": {
+      "best_pt": "C:\\Users\\User\\Desktop\\Greenathon1.0\\runs\\p3_ablation\\P3_A2_SAM2_Stride2\\weights\\best.pt",
+      "mask_mAP50_95": 55.27,
+      "mask_mAP50": 77.55,
+      "box_mAP50_95": 64.79,
+      "mIoU": 62.59,
+      "params_m": 2.859,
+      "gflops": 9.86,
+      "model_size_mb": 5.76
+    },
+    "P3_Full_Coastal_FD2_seed0": {
+      "best_pt": "C:\\Users\\User\\Desktop\\Greenathon1.0\\runs\\p3_coastal_fd2\\Coastal_FD2_seed0\\weights\\best.pt",
+      "mask_mAP50_95": 57.22,
+      "mask_mAP50": 79.45,
+      "box_mAP50_95": 65.91,
+      "mIoU": 64.34,
+      "params_m": 2.859,
+      "gflops": 9.86,
+      "model_size_mb": 5.77
+    },
+    "P3_Full_Coastal_FD2_seed1": {
+      "best_pt": "C:\\Users\\User\\Desktop\\Greenathon1.0\\runs\\p3_coastal_fd2\\Coastal_FD2_seed1\\weights\\best.pt",
+      "mask_mAP50_95": 56.29,
+      "mask_mAP50": 78.08,
+      "box_mAP50_95": 65.12,
+      "mIoU": 61.8,
+      "params_m": 2.859,
+      "gflops": 9.86,
+      "model_size_mb": 5.77
+    },
+    "P3_Full_Coastal_FD2_seed2": {
+      "best_pt": "C:\\Users\\User\\Desktop\\Greenathon1.0\\runs\\p3_coastal_fd2\\Coastal_FD2_seed2\\weights\\best.pt",
+      "mask_mAP50_95": 54.8,
+      "mask_mAP50": 75.15,
+      "box_mAP50_95": 63.37,
+      "mIoU": 59.78,
+      "params_m": 2.859,
+      "gflops": 9.86,
+      "model_size_mb": 5.77
+    }
+  },
+  "best_mask_map": 57.22,
+  "best_pt": "C:\\Users\\User\\Desktop\\Greenathon1.0\\runs\\p3_coastal_fd2\\Coastal_FD2_seed0\\weights\\best.pt"
+}

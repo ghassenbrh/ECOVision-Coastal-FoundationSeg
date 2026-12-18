@@ -1,0 +1,29 @@
+{
+  "team": "ECOVision 4.0",
+  "model": "runs\\p3_coastal_fd2\\Coastal_FD2_seed0\\weights\\best.pt",
+  "num_images": 179,
+  "num_predictions": 2203,
+  "tta_enabled": true,
+  "mIoU_percent": 56.79,
+  "per_class_IoU_percent": {
+    "Cardboard": 45.85,
+    "Fabrics": 36.53,
+    "Glass": 70.2,
+    "Metal": 57.87,
+    "Other": 37.44,
+    "Plastic": 75.12,
+    "Wood": 74.5
+  },
+  "coco_mask_mAP_50_95": 63.91,
+  "coco_mask_mAP_50": 79.48,
+  "coco_mask_mAP_75": 73.63,
+  "per_class_coco_mask_mAP_50_95": {
+    "Cardboard": 77.96,
+    "Fabrics": 41.71,
+    "Glass": 87.57,
+    "Metal": 73.78,
+    "Other": 37.36,
+    "Plastic": 69.59,
+    "Wood": 59.36
+  }
+}

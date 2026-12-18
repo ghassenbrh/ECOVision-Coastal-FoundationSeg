@@ -1,0 +1,35 @@
+{
+  "team": "ECOVision 4.0",
+  "source": "Mesure réelle utilisateur (dry-run) sur Raspberry Pi — sortie console de rpi_jury_benchmark.py",
+  "board_model": "Raspberry Pi 4 Model B Rev 1.5",
+  "model_file": "models/ecovision_ncnn_model",
+  "model_size_mb": 5.58,
+  "input_resolution": "640x640",
+  "backend": "NCNN (FP16 weights, 4 threads, OMP_WAIT_POLICY=ACTIVE)",
+  "frames_evaluated": 60,
+  "warmup_frames": 12,
+  "performance": {
+    "fps_mean": 2.15,
+    "latency_p50_median_ms": 462.58,
+    "latency_p95_ms": 494.30,
+    "bareme_rpi_fps": "Niveau 3 (2 à 5 FPS) -> 2/6 pts",
+    "bareme_rpi_p95": "Palier 2 (150 à 500 ms) -> 2/4 pts"
+  },
+  "resources": {
+    "peak_ram_rss_mb": 243.5,
+    "model_size_mb": 5.58,
+    "cpu_threads": 4
+  },
+  "thermal": {
+    "temp_start_c": 57.94,
+    "temp_end_c": 74.5,
+    "vcgencmd_get_throttled": "0x80000",
+    "note": "Bit 19 = soft temperature limit a été atteinte depuis le démarrage (refroidissement à améliorer)."
+  },
+  "energy": {
+    "power_watts": null,
+    "energy_joules_per_image": null,
+    "efficiency_fps_per_watt": null,
+    "note": "Wattmètre USB non encore branché : relancer avec --usb-watts <W> ou --interactive devant le jury."
+  }
+}

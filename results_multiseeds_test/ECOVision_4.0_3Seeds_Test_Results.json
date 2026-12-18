@@ -1,0 +1,175 @@
+{
+  "team": "ECOVision 4.0",
+  "challenge": "Coastal-FoundationSeg (Greenathon 1.0)",
+  "method": "Coastal-FD² (SAM 2.1 + Stride-2 + DINOv2 ViT-S/14 Distillation -> YOLO11n-seg Student)",
+  "num_seeds": 3,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "test_split_images": 179,
+  "test_split_instances": 360,
+  "aggregate_statistics": {
+    "mask_mAP50_95": {
+      "mean": 56.1,
+      "std": 1.22,
+      "min": 54.8,
+      "max": 57.22
+    },
+    "mask_mAP50": {
+      "mean": 77.56,
+      "std": 2.2,
+      "min": 75.15,
+      "max": 79.45
+    },
+    "box_mAP50_95": {
+      "mean": 64.8,
+      "std": 1.3,
+      "min": 63.37,
+      "max": 65.91
+    },
+    "box_mAP50": {
+      "mean": 77.3,
+      "std": 1.84,
+      "min": 75.2,
+      "max": 78.64
+    },
+    "mIoU": {
+      "mean": 61.97,
+      "std": 2.28,
+      "min": 59.78,
+      "max": 64.34
+    }
+  },
+  "per_class_statistics": {
+    "Cardboard": {
+      "mask_mAP50_95_mean": 65.22,
+      "mask_mAP50_95_std": 3.75,
+      "IoU_mean": 55.34,
+      "IoU_std": 4.47
+    },
+    "Fabrics": {
+      "mask_mAP50_95_mean": 39.4,
+      "mask_mAP50_95_std": 0.43,
+      "IoU_mean": 41.69,
+      "IoU_std": 2.26
+    },
+    "Glass": {
+      "mask_mAP50_95_mean": 79.76,
+      "mask_mAP50_95_std": 0.68,
+      "IoU_mean": 83.51,
+      "IoU_std": 3.01
+    },
+    "Metal": {
+      "mask_mAP50_95_mean": 65.69,
+      "mask_mAP50_95_std": 2.54,
+      "IoU_mean": 69.15,
+      "IoU_std": 1.4
+    },
+    "Other": {
+      "mask_mAP50_95_mean": 29.48,
+      "mask_mAP50_95_std": 3.72,
+      "IoU_mean": 34.88,
+      "IoU_std": 9.46
+    },
+    "Plastic": {
+      "mask_mAP50_95_mean": 59.51,
+      "mask_mAP50_95_std": 0.76,
+      "IoU_mean": 70.66,
+      "IoU_std": 1.79
+    },
+    "Wood": {
+      "mask_mAP50_95_mean": 53.65,
+      "mask_mAP50_95_std": 2.0,
+      "IoU_mean": 78.59,
+      "IoU_std": 1.26
+    }
+  },
+  "individual_seed_runs": [
+    {
+      "seed": 0,
+      "checkpoint": "runs\\p3_coastal_fd2\\Coastal_FD2_seed0\\weights\\best.pt",
+      "mask_mAP50_95": 57.22,
+      "mask_mAP50": 79.45,
+      "box_mAP50_95": 65.91,
+      "box_mAP50": 78.64,
+      "mIoU": 64.34,
+      "coco_pycocotools_polygon_mAP50_95": 57.93,
+      "per_class_mask_mAP50_95": {
+        "Cardboard": 68.4,
+        "Fabrics": 39.02,
+        "Glass": 80.31,
+        "Metal": 67.06,
+        "Other": 33.78,
+        "Plastic": 60.11,
+        "Wood": 51.83
+      },
+      "per_class_IoU": {
+        "Cardboard": 58.53,
+        "Fabrics": 39.64,
+        "Glass": 84.92,
+        "Metal": 70.23,
+        "Other": 45.79,
+        "Plastic": 72.67,
+        "Wood": 78.61
+      }
+    },
+    {
+      "seed": 1,
+      "checkpoint": "runs\\p3_coastal_fd2\\Coastal_FD2_seed1\\weights\\best.pt",
+      "mask_mAP50_95": 56.29,
+      "mask_mAP50": 78.08,
+      "box_mAP50_95": 65.12,
+      "box_mAP50": 78.06,
+      "mIoU": 61.8,
+      "coco_pycocotools_polygon_mAP50_95": 58.19,
+      "per_class_mask_mAP50_95": {
+        "Cardboard": 66.17,
+        "Fabrics": 39.87,
+        "Glass": 79.0,
+        "Metal": 67.26,
+        "Other": 27.26,
+        "Plastic": 58.65,
+        "Wood": 55.8
+      },
+      "per_class_IoU": {
+        "Cardboard": 57.26,
+        "Fabrics": 41.3,
+        "Glass": 85.56,
+        "Metal": 69.66,
+        "Other": 28.94,
+        "Plastic": 70.06,
+        "Wood": 79.83
+      }
+    },
+    {
+      "seed": 2,
+      "checkpoint": "runs\\p3_coastal_fd2\\Coastal_FD2_seed2\\weights\\best.pt",
+      "mask_mAP50_95": 54.8,
+      "mask_mAP50": 75.15,
+      "box_mAP50_95": 63.37,
+      "box_mAP50": 75.2,
+      "mIoU": 59.78,
+      "coco_pycocotools_polygon_mAP50_95": 57.14,
+      "per_class_mask_mAP50_95": {
+        "Cardboard": 61.09,
+        "Fabrics": 39.3,
+        "Glass": 79.96,
+        "Metal": 62.76,
+        "Other": 27.4,
+        "Plastic": 59.77,
+        "Wood": 53.33
+      },
+      "per_class_IoU": {
+        "Cardboard": 50.24,
+        "Fabrics": 44.12,
+        "Glass": 80.06,
+        "Metal": 67.57,
+        "Other": 29.91,
+        "Plastic": 69.25,
+        "Wood": 77.32
+      }
+    }
+  ]
+}

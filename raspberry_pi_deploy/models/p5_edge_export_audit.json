@@ -1,0 +1,38 @@
+{
+  "team": "ECOVision 4.0",
+  "input_resolution": "640x640",
+  "complexity": {
+    "parameters": 2859109,
+    "parameters_millions": 2.859,
+    "GFLOPs_at_640": 9.86,
+    "GMACs_at_640": 4.93
+  },
+  "model_sizes_mb": {
+    "pt_fp32_mb": 5.77,
+    "onnx_fp32_mb": 11.15,
+    "onnx_fp16_mb": 5.63,
+    "onnx_int8_mb": 3.26,
+    "ncnn_fp16_mb": null
+  },
+  "int8_quantization_mode": "static_QDQ_INT8",
+  "quantization_accuracy_retention": {
+    "FP32_PyTorch": {
+      "mask_mAP50_95": 57.22,
+      "mask_mAP50": 79.45,
+      "box_mAP50_95": 65.92,
+      "delta_mask_mAP50_95": 0.0
+    },
+    "FP32_ONNX": {
+      "mask_mAP50_95": 57.02,
+      "mask_mAP50": 77.63,
+      "box_mAP50_95": 64.63,
+      "delta_mask_mAP50_95": -0.2
+    },
+    "INT8_ONNX": {
+      "mask_mAP50_95": 55.08,
+      "mask_mAP50": 76.12,
+      "box_mAP50_95": 62.98,
+      "delta_mask_mAP50_95": -2.14
+    }
+  }
+}

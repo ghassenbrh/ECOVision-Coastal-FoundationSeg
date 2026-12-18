@@ -1,0 +1,60 @@
+{
+  "team": "ECOVision 4.0",
+  "challenge": "Coastal-FoundationSeg (Greenathon 1.0)",
+  "seed": 42,
+  "splits": {
+    "train_original_images": 2946,
+    "train_balanced_images": 5070,
+    "synthesized_balanced_images": 3260,
+    "valid_images_untouched": 551,
+    "test_images_unseen_untouched": 179
+  },
+  "data_hygiene_findings": {
+    "fixed_yaml_typo": "Cardboar -> Cardboard",
+    "base2_orphan_labels_detected_and_bypassed": 2946,
+    "thermal_or_grayscale_frames_detected": 5,
+    "four_point_coarse_polygons_detected": 4,
+    "zero_split_leakage": {
+      "md5_train_val": 0,
+      "md5_train_test": 0,
+      "md5_val_test": 0,
+      "dhash_train_val": 0,
+      "dhash_train_test": 0,
+      "dhash_val_test": 0
+    }
+  },
+  "class_distribution_before": {
+    "Cardboard": 443,
+    "Fabrics": 826,
+    "Glass": 639,
+    "Metal": 397,
+    "Other": 648,
+    "Plastic": 3153,
+    "Wood": 318
+  },
+  "class_distribution_after": {
+    "Cardboard": 1699,
+    "Fabrics": 1691,
+    "Glass": 1724,
+    "Metal": 1711,
+    "Other": 1691,
+    "Plastic": 1689,
+    "Wood": 1691
+  },
+  "balance_metrics": {
+    "imbalance_ratio_before": 9.915,
+    "imbalance_ratio_after": 1.021,
+    "shannon_equitability_before": 0.8116,
+    "shannon_equitability_after": 1.0
+  },
+  "polygon_complexity": {
+    "min_vertices": 4,
+    "median_vertices": 19.0,
+    "mean_vertices": 50.35029033072456,
+    "max_vertices": 796,
+    "four_point_box_like_polygons": 4,
+    "coco_small": 138,
+    "coco_medium": 3138,
+    "coco_large": 4646
+  }
+}

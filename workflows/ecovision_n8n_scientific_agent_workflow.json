@@ -1,0 +1,99 @@
+{
+  "name": "ECOVision 4.0 — Greenathon 1.0 Coastal-FoundationSeg Scientific AutoML Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ecovision-coastal-automl",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "a1000001-0000-4000-8000-000000000001",
+      "name": "1. Webhook / Cron Experiment Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 320]
+    },
+    {
+      "parameters": {
+        "command": "python src/p1_prepare_balanced_dataset.py --seed 42"
+      },
+      "id": "a1000001-0000-4000-8000-000000000002",
+      "name": "2. P1 Data Hygiene & Mandatory Balancing",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [480, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Scientific Hypothesis Planner: Schedules P2 Multi-Family Baselines + P3 SAM2/DINOv2 Ablations + Multi-Seed Runs\nconst experiments = [\n  { stage: 'P2_Baseline', student: 'yolo26n-seg.pt', mask_ratio: 4, sam2: false, dinov2: false, seeds: [0] },\n  { stage: 'P2_MultiArch', student: 'yolo11n-seg.pt', mask_ratio: 4, sam2: false, dinov2: false, seeds: [0] },\n  { stage: 'P2_MultiArch', student: 'yolo12n-seg.pt', mask_ratio: 4, sam2: false, dinov2: false, seeds: [0] },\n  { stage: 'P3_Ablation_SAM2', student: 'yolo11n-seg.pt', mask_ratio: 4, sam2: true, dinov2: false, seeds: [0] },\n  { stage: 'P3_Ablation_HighResMask', student: 'yolo11n-seg.pt', mask_ratio: 2, sam2: true, dinov2: false, seeds: [0] },\n  { stage: 'P3_Full_Coastal_FD2', student: 'yolo11n-seg.pt', mask_ratio: 2, sam2: true, dinov2: true, dino_weight: 0.25, seeds: [0, 1, 2, 3, 4] }\n];\nreturn experiments.map(e => ({ json: e }));"
+      },
+      "id": "a1000001-0000-4000-8000-000000000003",
+      "name": "3. Scientific Hypothesis & Multi-Seed Grid Planner",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 320]
+    },
+    {
+      "parameters": {
+        "command": "=python src/p3_foundation_distillation_engine.py train-distill --student {{ $json.student }} --mask-ratio {{ $json.mask_ratio }} {{ $json.dinov2 ? '--dino-weight 0.25' : '--no-dinov2' }}"
+      },
+      "id": "a1000001-0000-4000-8000-000000000004",
+      "name": "4. P2/P3 Foundation Teacher-Student Runner",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1060, 320]
+    },
+    {
+      "parameters": {
+        "command": "python src/p5_export_and_quantize_edge.py --model runs/coastal_foundationseg/ecovision_fd2_seed0/weights/best.pt"
+      },
+      "id": "a1000001-0000-4000-8000-000000000005",
+      "name": "5. P5 ONNX/NCNN FP16 & INT8 Quantization Audit",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1340, 320]
+    },
+    {
+      "parameters": {
+        "command": "python src/p6_scientific_automl_agent.py --out-dir outputs/p6_automl_agent"
+      },
+      "id": "a1000001-0000-4000-8000-000000000006",
+      "name": "6. Auto-Compute Metrics, Ablation & Pareto Curve",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1620, 320]
+    },
+    {
+      "parameters": {
+        "command": "python src/p4_coco_submission_and_eval.py --model raspberry_pi_deploy/models/ecovision_student_fp32.pt --images datasets/ecovision_balanced/test/images --out submissions/ECOVision_4.0_predictions.json"
+      },
+      "id": "a1000001-0000-4000-8000-000000000007",
+      "name": "7. Export Official COCO JSON Submission",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1900, 320]
+    }
+  ],
+  "connections": {
+    "1. Webhook / Cron Experiment Trigger": {
+      "main": [[{ "node": "2. P1 Data Hygiene & Mandatory Balancing", "type": "main", "index": 0 }]]
+    },
+    "2. P1 Data Hygiene & Mandatory Balancing": {
+      "main": [[{ "node": "3. Scientific Hypothesis & Multi-Seed Grid Planner", "type": "main", "index": 0 }]]
+    },
+    "3. Scientific Hypothesis & Multi-Seed Grid Planner": {
+      "main": [[{ "node": "4. P2/P3 Foundation Teacher-Student Runner", "type": "main", "index": 0 }]]
+    },
+    "4. P2/P3 Foundation Teacher-Student Runner": {
+      "main": [[{ "node": "5. P5 ONNX/NCNN FP16 & INT8 Quantization Audit", "type": "main", "index": 0 }]]
+    },
+    "5. P5 ONNX/NCNN FP16 & INT8 Quantization Audit": {
+      "main": [[{ "node": "6. Auto-Compute Metrics, Ablation & Pareto Curve", "type": "main", "index": 0 }]]
+    },
+    "6. Auto-Compute Metrics, Ablation & Pareto Curve": {
+      "main": [[{ "node": "7. Export Official COCO JSON Submission", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

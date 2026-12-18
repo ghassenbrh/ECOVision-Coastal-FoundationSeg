@@ -1,0 +1,21 @@
+# ECOVision 4.0 — Greenathon 1.0 (Coastal-FoundationSeg)
+# Exact Pinned Environment Versions Used in Official Submission
+# Install PyTorch CUDA 12.4 first:
+#   pip install torch==2.6.0+cu124 torchvision==0.21.0+cu124 --index-url https://download.pytorch.org/whl/cu124
+
+ultralytics==8.4.227
+timm==1.0.31
+numpy==2.2.6
+scipy==1.15.3
+opencv-python==5.1.0.95
+pillow==12.3.0
+matplotlib==3.10.9
+onnx==1.23.2
+onnxruntime==1.23.2
+ncnn==1.0.20261020
+pnnx==20260526
+pycocotools==2.0.11
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.32
+psutil==7.2.2

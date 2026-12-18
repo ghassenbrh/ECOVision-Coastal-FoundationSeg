@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b111e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>ECOVision 4.0 — Honor Smartphone Edge AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.all.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b111e;
+      --panel: #131c2e;
+      --border: #22324f;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 28px; }
+    header {
+      background: rgba(19, 28, 46, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px);
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; color: var(--accent); letter-spacing: 0.2px; }
+    .sub { font-size: 0.72rem; color: var(--muted); }
+    .pill {
+      font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .hud-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat { background: #0e1729; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .stat .val { font-size: 1.18rem; font-weight: 800; color: var(--green); }
+    .stat .lbl { font-size: 0.66rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
+    .viewport-wrap {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #070b14;
+      border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+    }
+    video { display: none; }
+    canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .eco-banner {
+      position: absolute; left: 8px; right: 8px; bottom: 8px;
+      background: rgba(120, 53, 15, 0.92); border: 1px solid var(--amber);
+      color: #fef3c7; padding: 7px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      display: none;
+    }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button, .file-btn {
+      appearance: none; border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      background: #1b2842; color: var(--text); text-align: center; transition: 0.15s;
+    }
+    button.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+    button.bench { background: linear-gradient(135deg, #059669, #0d9488); border-color: #34d399; color: #fff; }
+    button.danger { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #fecdd3; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    select, input[type="range"] {
+      width: 100%; background: #0e1729; color: var(--text); border: 1px solid var(--border);
+      padding: 8px; border-radius: 8px; font-size: 0.82rem;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin-top: 8px; }
+    label { font-size: 0.74rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .log {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.74rem;
+      background: #080d18; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; color: #cbd5e1; white-space: pre-wrap; line-height: 1.45; max-height: 240px; overflow-y: auto;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; font-weight: 700; color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">ECOVision 4.0 · Honor Edge AI</div>
+      <div class="sub" id="deviceLabel">100% On-Phone Inference (Zero Cloud/Server Compute)</div>
+    </div>
+    <span class="pill" id="epBadge">Loading ORT…</span>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="hud-grid">
+        <div class="stat"><div class="val" id="fpsVal">--</div><div class="lbl">Phone FPS</div></div>
+        <div class="stat"><div class="val" id="latVal">--</div><div class="lbl">Latency ms</div></div>
+        <div class="stat"><div class="val" id="objVal">0</div><div class="lbl">Objects</div></div>
+        <div class="stat"><div class="val" id="areaVal">0</div><div class="lbl">Est. cm²</div></div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>On-Phone Model Package</label>
+          <select id="modelSelect" autocomplete="off">
+            <option value="/honor-models/ecovision_honor_320.onnx|320" selected>ON-PHONE Ultra-Fast 320px (best mobile FPS)</option>
+            <option value="/honor-models/ecovision_honor_416.onnx|416">ON-PHONE Fast 416px (balanced)</option>
+            <option value="/honor-models/ecovision_honor_480.onnx|480">ON-PHONE Detailed 480px</option>
+            <option value="/honor-models/ecovision_student_fp32.onnx|640">ON-PHONE Full 640px (heaviest)</option>
+            <option value="SERVER_GPU|640">LAPTOP RTX 2050 GPU (~60 FPS on PC localhost; slow over tunnel)</option>
+          </select>
+        </div>
+        <div>
+          <label>Confidence: <span id="confLbl">0.25</span></label>
+          <input type="range" id="confRange" min="0.10" max="0.75" step="0.05" value="0.25" />
+        </div>
+      </div>
+    </div>
+
+    <div class="viewport-wrap">
+      <video id="camVideo" playsinline muted></video>
+      <canvas id="viewCanvas" width="640" height="640"></canvas>
+      <div class="eco-banner" id="ecoBanner">⚠️ ECO-ALERT: Posidonia oceanica habitat detected — manual selective pickup only!</div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <button class="primary" id="btnCam">📷 Live Honor Camera</button>
+        <label class="file-btn">
+          🖼️ Snap / Upload Photo
+          <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" />
+        </label>
+        <button id="btnSample">🏖️ Test Mahdia Sample</button>
+        <button class="bench" id="btnBench">⚡ 60-Frame Phone Benchmark</button>
+      </div>
+      <div class="legend" id="classLegend"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:0.8rem;font-weight:700;color:var(--accent);">Honor Smartphone Telemetry & Benchmark</span>
+        <button id="btnDownloadJson" style="padding:5px 10px;font-size:0.72rem;" disabled>⬇️ Save JSON</button>
+      </div>
+      <div class="log" id="logBox">Initializing ONNX Runtime Web on your Honor smartphone…</div>
+    </div>
+  </main>
+
+<script>
+const CLASS_NAMES = ["Cardboard", "Fabrics", "Glass", "Metal", "Other", "Plastic", "Wood"];
+const CLASS_COLORS = ["#D9802A", "#C846B4", "#50C878", "#94A3B8", "#EB5032", "#28A0F0", "#8B5A2B"];
+const CLASS_RGBA = [
+  [217,128,42], [200,70,180], [80,200,120], [148,163,184], [235,80,50], [40,160,240], [139,90,43]
+];
+
+const legendEl = document.getElementById("classLegend");
+CLASS_NAMES.forEach((n, i) => {
+  const s = document.createElement("span");
+  s.className = "chip";
+  s.style.background = CLASS_COLORS[i];
+  s.textContent = n;
+  legendEl.appendChild(s);
+});
+
+let session = null;
+let serverMode = false;
+let activeEP = "wasm";
+let modelSize = 320;
+let currentModelUrl = "/honor-models/ecovision_honor_320.onnx";
+let preallocFloatBuf = null;
+const maskCanvas = document.createElement("canvas");
+const maskCtx = maskCanvas.getContext("2d");
+let camStream = null;
+let liveRunning = false;
+let lastBenchReport = null;
+
+const video = document.getElementById("camVideo");
+const canvas = document.getElementById("viewCanvas");
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
+const offCanvas = document.createElement("canvas");
+const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+
+function log(msg) {
+  const box = document.getElementById("logBox");
+  box.textContent = msg;
+}
+
+function detectPhoneGPU() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl");
+    const dbg = gl && gl.getExtension("WEBGL_debug_renderer_info");
+    return dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "Mobile GPU";
+  } catch (_) { return "Mobile GPU"; }
+}
+const gpuRenderer = detectPhoneGPU();
+document.getElementById("deviceLabel").textContent = `${navigator.platform || "Android"} · ${gpuRenderer}`;
+
+function reportClientStatus(stage, detail) {
+  fetch("/api/honor_client_log", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ stage, detail, ua: navigator.userAgent, gpu: gpuRenderer }),
+  }).catch(() => {});
+}
+
+async function loadModel() {
+  const [url, szStr] = document.getElementById("modelSelect").value.split("|");
+  modelSize = parseInt(szStr, 10);
+  currentModelUrl = url;
+  offCanvas.width = modelSize;
+  offCanvas.height = modelSize;
+
+  if (url === "SERVER_GPU") {
+    serverMode = true;
+    session = null;
+    activeEP = "SERVER_ORT";
+    document.getElementById("epBadge").textContent = "TURBO · 640px";
+    log(`Ready in Companion Turbo Mode (streams camera/photos to PC server)!`);
+    reportClientStatus("loaded_server_mode", "OK");
+    return;
+  }
+  serverMode = false;
+
+  document.getElementById("epBadge").textContent = "Loading…";
+  log(`Downloading ${url.split("/").pop()} (${modelSize}×${modelSize}) onto your Honor phone…`);
+
+  if (typeof ort === "undefined") {
+    serverMode = true;
+    activeEP = "SERVER_ORT";
+    document.getElementById("epBadge").textContent = "TURBO · 640px";
+    log("CDN script blocked on phone network -> switched automatically to Companion Server Mode!");
+    reportClientStatus("ort_undefined_fallback", "switched to serverMode");
+    return;
+  }
+
+  // CRITICAL FIX: cross-origin CDN WASM cannot spawn multi-thread Workers without COOP/COEP headers!
+  // numThreads = 1 + SIMD runs cleanly in all Android Chrome browsers without hanging.
+  ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+  ort.env.wasm.numThreads = window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 4) : 1;
+  ort.env.wasm.simd = true;
+  ort.env.wasm.proxy = false;
+
+  const urlsToTry = url.startsWith("/honor-models/")
+    ? [url, "../models/" + url.split("/").pop()]
+    : [url];
+
+  // Download model bytes first with fetch so we show download progress & avoid Worker URL fetch bugs
+  for (const candidateUrl of urlsToTry) {
+    let modelBuffer = null;
+    try {
+      const resp = await fetch(candidateUrl);
+      if (!resp.ok) continue;
+      modelBuffer = await resp.arrayBuffer();
+      log(`Downloaded ${(modelBuffer.byteLength / 1048576).toFixed(1)} MB -> compiling on Honor device…`);
+    } catch (fetchErr) {
+      reportClientStatus("fetch_err", String(fetchErr));
+      continue;
+    }
+
+    // Request high-performance GPU adapter (avoids weak Intel UHD fallback on hybrid laptops!)
+    const candidates = ["wasm"];
+    if ("gpu" in navigator) candidates.unshift({ name: "webgpu", powerPreference: "high-performance" });
+
+    for (const ep of candidates) {
+      const epName = typeof ep === "string" ? ep : ep.name;
+      try {
+        session = await ort.InferenceSession.create(modelBuffer.slice(0), {
+          executionProviders: [ep],
+          graphOptimizationLevel: "all",
+        });
+        activeEP = epName.toUpperCase();
+        preallocFloatBuf = new Float32Array(3 * modelSize * modelSize);
+        document.getElementById("epBadge").textContent = `${activeEP} · ${modelSize}px`;
+        log(`Ready 100% ON DEVICE!\nBackend : ${activeEP} (high-performance)\nGPU     : ${gpuRenderer}\nModel   : ${candidateUrl.split("/").pop()} (${modelSize}×${modelSize})`);
+        reportClientStatus("model_ready", `${activeEP} ${candidateUrl}`);
+        return;
+      } catch (e) {
+        reportClientStatus(`ep_${epName}_fail`, String(e));
+        console.warn(`EP ${epName} on ${candidateUrl} unavailable:`, e);
+      }
+    }
+  }
+
+  // Automatic guaranteed fallback so the phone NEVER fails to test!
+  serverMode = true;
+  activeEP = "SERVER_ORT";
+  document.getElementById("epBadge").textContent = "TURBO · 640px";
+  log("Switched automatically to Companion Server Inference so you can test camera & samples immediately!");
+  reportClientStatus("fallback_server_mode", "all browser EPs failed");
+}
+
+function drawSquareCropped(targetCtx, sourceEl, dstSize) {
+  const sw = sourceEl.videoWidth || sourceEl.naturalWidth || sourceEl.width || dstSize;
+  const sh = sourceEl.videoHeight || sourceEl.naturalHeight || sourceEl.height || dstSize;
+  const side = Math.min(sw, sh);
+  const sx = Math.floor((sw - side) * 0.5);
+  const sy = Math.floor((sh - side) * 0.5);
+  targetCtx.drawImage(sourceEl, sx, sy, side, side, 0, 0, dstSize, dstSize);
+}
+
+function preprocessToTensor(sourceEl) {
+  drawSquareCropped(offCtx, sourceEl, modelSize);
+  const rgba = offCtx.getImageData(0, 0, modelSize, modelSize).data;
+  const hw = modelSize * modelSize;
+  if (!preallocFloatBuf || preallocFloatBuf.length !== 3 * hw) {
+    preallocFloatBuf = new Float32Array(3 * hw);
+  }
+  const floatData = preallocFloatBuf;
+  const inv255 = 1.0 / 255.0;
+  let olivePixels = 0;
+
+  for (let i = 0, p = 0; i < hw; i++, p += 4) {
+    const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+    floatData[i] = r * inv255;
+    floatData[hw + i] = g * inv255;
+    floatData[2 * hw + i] = b * inv255;
+    if (g >= b && r >= b && g < 130 && r < 140 && (r + g + b) > 55) olivePixels++;
+  }
+  return {
+    tensor: new ort.Tensor("float32", floatData, [1, 3, modelSize, modelSize]),
+    posidoniaPct: (100.0 * olivePixels) / hw,
+  };
+}
+
+function boxIoU(a, b) {
+  const x1 = Math.max(a.x1, b.x1), y1 = Math.max(a.y1, b.y1);
+  const x2 = Math.min(a.x2, b.x2), y2 = Math.min(a.y2, b.y2);
+  const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+  if (inter <= 0) return 0;
+  const areaA = (a.x2 - a.x1) * (a.y2 - a.y1);
+  const areaB = (b.x2 - b.x1) * (b.y2 - b.y1);
+  return inter / Math.max(1e-5, areaA + areaB - inter);
+}
+
+const serverEncodeCanvas = document.createElement("canvas");
+serverEncodeCanvas.width = 640; serverEncodeCanvas.height = 640;
+const serverEncodeCtx = serverEncodeCanvas.getContext("2d");
+
+async function runServerAssistedSegmentation(sourceEl, renderVisual = true) {
+  const confThres = parseFloat(document.getElementById("confRange").value);
+  drawSquareCropped(serverEncodeCtx, sourceEl, 640);
+  const blob = await new Promise(res => serverEncodeCanvas.toBlob(res, "image/jpeg", 0.80));
+  const fd = new FormData();
+  fd.append("file", blob, "frame.jpg");
+  fd.append("altitude_m", "5.0");
+  fd.append("conf", String(confThres));
+  const t0 = performance.now();
+  const r = await fetch("/api/segment-fast", { method: "POST", body: fd });
+  const data = await r.json();
+  const roundTripMs = performance.now() - t0;
+  const displayMs = (location.hostname === "127.0.0.1" || location.hostname === "localhost")
+    ? (data.latency_ms || roundTripMs)
+    : roundTripMs;
+
+  if (renderVisual) {
+    if (canvas.width !== 640) { canvas.width = 640; canvas.height = 640; }
+    ctx.drawImage(serverEncodeCanvas, 0, 0, 640, 640);
+    const insts = data.instances || [];
+    ctx.lineWidth = 2.5;
+    ctx.font = "bold 14px system-ui, sans-serif";
+    for (const det of insts) {
+      const [cr, cg, cb] = CLASS_RGBA[det.cls % 7];
+      const pts = det.pts;
+      if (!pts || pts.length < 3) continue;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},0.42)`;
+      ctx.fill();
+      ctx.strokeStyle = CLASS_COLORS[det.cls % 7];
+      ctx.stroke();
+      const lbl = `${CLASS_NAMES[det.cls % 7]} ${(det.score * 100).toFixed(0)}%`;
+      const tw = ctx.measureText(lbl).width + 10;
+      const ly = Math.max(20, pts[0][1]);
+      ctx.fillStyle = CLASS_COLORS[det.cls % 7];
+      ctx.fillRect(pts[0][0], ly - 20, tw, 20);
+      ctx.fillStyle = "#fff";
+      ctx.fillText(lbl, pts[0][0] + 5, ly - 5);
+    }
+    document.getElementById("fpsVal").textContent = (1000.0 / Math.max(1, displayMs)).toFixed(1);
+    document.getElementById("latVal").textContent = displayMs.toFixed(0);
+    document.getElementById("objVal").textContent = data.num_instances || 0;
+    document.getElementById("areaVal").textContent = Math.round(data.total_litter_area_cm2 || 0);
+    document.getElementById("ecoBanner").style.display = (data.posidonia_coverage_pct >= 18 && data.num_instances > 0) ? "block" : "none";
+  }
+  return { ms: displayMs, count: data.num_instances || 0, areaCm2: data.total_litter_area_cm2 || 0 };
+}
+
+async function runOnPhoneSegmentation(sourceEl, renderVisual = true) {
+  if (serverMode) return runServerAssistedSegmentation(sourceEl, renderVisual);
+  if (!session) return { ms: 0, count: 0, areaCm2: 0 };
+  const confThres = parseFloat(document.getElementById("confRange").value);
+  const t0 = performance.now();
+
+  const { tensor, posidoniaPct } = preprocessToTensor(sourceEl);
+  const feeds = { [session.inputNames[0]]: tensor };
+  const out = await session.run(feeds);
+  const predT = out[session.outputNames[0]];
+  const protoT = out[session.outputNames[1]];
+
+  const pred = predT.data;
+  const pDims = predT.dims;   // [1, 43, N] for YOLO11-seg
+  const proto = protoT.data;
+  const prDims = protoT.dims; // [1, 32, P, P]
+  const P = prDims[2];
+  const nc = 7;
+  const nm = 32;
+
+  let cands = [];
+  if (pDims.length === 3 && pDims[2] === 38 && pDims[1] <= 1000) {
+    // NMS-free YOLO26-seg [1, 300, 38]
+    for (let i = 0; i < pDims[1]; i++) {
+      const base = i * 38;
+      const sc = pred[base + 4];
+      if (sc < confThres) continue;
+      cands.push({
+        x1: pred[base], y1: pred[base + 1], x2: pred[base + 2], y2: pred[base + 3],
+        score: sc, cls: pred[base + 5] | 0,
+        coeffs: pred.subarray(base + 6, base + 38),
+      });
+    }
+  } else {
+    // Standard YOLO11-seg [1, 43, N]
+    const N = pDims[2];
+    for (let a = 0; a < N; a++) {
+      let bestSc = 0, bestCls = 0;
+      for (let c = 0; c < nc; c++) {
+        const v = pred[(4 + c) * N + a];
+        if (v > bestSc) { bestSc = v; bestCls = c; }
+      }
+      if (bestSc < confThres) continue;
+      const cx = pred[a], cy = pred[N + a], bw = pred[2 * N + a], bh = pred[3 * N + a];
+      const coeffs = new Float32Array(nm);
+      for (let m = 0; m < nm; m++) coeffs[m] = pred[(4 + nc + m) * N + a];
+      cands.push({
+        x1: Math.max(0, cx - bw * 0.5), y1: Math.max(0, cy - bh * 0.5),
+        x2: Math.min(modelSize, cx + bw * 0.5), y2: Math.min(modelSize, cy + bh * 0.5),
+        score: bestSc, cls: bestCls, coeffs,
+      });
+    }
+  }
+
+  cands.sort((a, b) => b.score - a.score);
+  const kept = [];
+  for (const c of cands) {
+    if (kept.length >= 30) break;
+    if (kept.every(k => k.cls !== c.cls || boxIoU(k, c) < 0.50)) kept.push(c);
+  }
+
+  // ROI-sliced mask prototype decoding at P x P (zero wasted dot products outside bounding boxes!)
+  const protoPlane = P * P;
+  const pScale = P / modelSize;
+  let totalMaskProtoPx = 0;
+
+  for (const det of kept) {
+    const mx1 = Math.max(0, Math.floor(det.x1 * pScale));
+    const my1 = Math.max(0, Math.floor(det.y1 * pScale));
+    const mx2 = Math.min(P, Math.ceil(det.x2 * pScale));
+    const my2 = Math.min(P, Math.ceil(det.y2 * pScale));
+    const rw = Math.max(1, mx2 - mx1), rh = Math.max(1, my2 - my1);
+    const roiMask = new Uint8Array(rw * rh);
+    let fgCount = 0;
+
+    for (let y = 0; y < rh; y++) {
+      const rowOff = (my1 + y) * P + mx1;
+      for (let x = 0; x < rw; x++) {
+        const idx = rowOff + x;
+        let sum = 0.0;
+        for (let m = 0; m < nm; m++) sum += det.coeffs[m] * proto[m * protoPlane + idx];
+        if (sum > 0.0) { roiMask[y * rw + x] = 1; fgCount++; }
+      }
+    }
+    det.roi = { mx1, my1, rw, rh, mask: roiMask, fgCount };
+    totalMaskProtoPx += fgCount;
+  }
+
+  const ms = performance.now() - t0;
+  // Approximate cm² at 1.5m handheld / 5m low-drone GSD
+  const protoPxToCm2 = (640 / P) * (640 / P) * 0.145;
+  const areaCm2 = Math.round(totalMaskProtoPx * protoPxToCm2);
+
+  if (renderVisual) {
+    if (canvas.width !== 640) { canvas.width = 640; canvas.height = 640; }
+    drawSquareCropped(ctx, sourceEl, 640);
+
+    // GPU-composited P x P mask overlay (40x fewer pixels than 640x640 CPU getImageData/putImageData!)
+    if (kept.length > 0) {
+      if (maskCanvas.width !== P) { maskCanvas.width = P; maskCanvas.height = P; }
+      const mImg = maskCtx.createImageData(P, P);
+      const mpix = mImg.data;
+      for (const det of kept) {
+        const [cr, cg, cb] = CLASS_RGBA[det.cls];
+        const { mx1, my1, rw, rh, mask } = det.roi;
+        for (let y = 0; y < rh; y++) {
+          const dstRow = (my1 + y) * P + mx1;
+          const srcRow = y * rw;
+          for (let x = 0; x < rw; x++) {
+            if (mask[srcRow + x]) {
+              const o = (dstRow + x) * 4;
+              mpix[o] = cr;
+              mpix[o + 1] = cg;
+              mpix[o + 2] = cb;
+              mpix[o + 3] = 120;
+            }
+          }
+        }
+      }
+      maskCtx.putImageData(mImg, 0, 0);
+      ctx.drawImage(maskCanvas, 0, 0, 640, 640);
+    }
+
+    const boxScale = 640 / modelSize;
+    ctx.lineWidth = 2.5;
+    ctx.font = "bold 14px system-ui, sans-serif";
+    for (const det of kept) {
+      const col = CLASS_COLORS[det.cls];
+      const x1 = det.x1 * boxScale, y1 = det.y1 * boxScale;
+      const w = (det.x2 - det.x1) * boxScale, h = (det.y2 - det.y1) * boxScale;
+      ctx.strokeStyle = col;
+      ctx.strokeRect(x1, y1, w, h);
+      const lbl = `${CLASS_NAMES[det.cls]} ${(det.score * 100).toFixed(0)}%`;
+      const tw = ctx.measureText(lbl).width + 10;
+      const ly = Math.max(20, y1);
+      ctx.fillStyle = col;
+      ctx.fillRect(x1, ly - 20, tw, 20);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(lbl, x1 + 5, ly - 5);
+    }
+
+    document.getElementById("fpsVal").textContent = (1000.0 / Math.max(1, ms)).toFixed(1);
+    document.getElementById("latVal").textContent = ms.toFixed(0);
+    document.getElementById("objVal").textContent = kept.length;
+    document.getElementById("areaVal").textContent = areaCm2;
+    document.getElementById("ecoBanner").style.display = (posidoniaPct > 28 && kept.length > 0) ? "block" : "none";
+  }
+
+  return { ms, count: kept.length, areaCm2 };
+}
+
+async function liveLoop() {
+  if (!liveRunning) return;
+  if (video.readyState >= 2) {
+    await runOnPhoneSegmentation(video, true);
+  }
+  requestAnimationFrame(liveLoop);
+}
+
+document.getElementById("btnCam").addEventListener("click", async () => {
+  const btn = document.getElementById("btnCam");
+  if (liveRunning) {
+    liveRunning = false;
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    btn.textContent = "📷 Live Honor Camera";
+    btn.className = "primary";
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false,
+    });
+    video.srcObject = camStream;
+    await video.play();
+    liveRunning = true;
+    btn.textContent = "⏹️ Stop Camera";
+    btn.className = "danger";
+    liveLoop();
+  } catch (err) {
+    log(`Live camera needs HTTPS or USB localhost on Android Chrome (${err.message}).\nTip: Run 'python scripts/launch_honor_phone_server.py' for automatic HTTPS + QR code, OR tap 'Snap / Upload Photo' which works over plain HTTP!`);
+  }
+});
+
+document.getElementById("fileInput").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  liveRunning = false;
+  const img = new Image();
+  img.onload = () => runOnPhoneSegmentation(img, true);
+  img.src = URL.createObjectURL(f);
+});
+
+let sampleIdx = 0;
+const STATIC_SAMPLES = [
+  "mahdia_test_01.jpg", "mahdia_test_02.jpg", "mahdia_test_03.jpg", "mahdia_test_04.jpg",
+  "mahdia_test_05.jpg", "mahdia_test_06.jpg", "mahdia_test_07.jpg", "mahdia_test_08.jpg"
+];
+document.getElementById("btnSample").addEventListener("click", async () => {
+  liveRunning = false;
+  try {
+    let imgSrc = null;
+    let labelName = "";
+    try {
+      const r = await fetch("/api/presets");
+      if (r.ok) {
+        const data = await r.json();
+        const list = data.presets || [];
+        if (list.length) {
+          const item = list[sampleIdx % list.length];
+          labelName = item.filename;
+          imgSrc = `/api/preset_image/${encodeURIComponent(item.filename)}`;
+        }
+      }
+    } catch (_) {}
+    if (!imgSrc) {
+      labelName = STATIC_SAMPLES[sampleIdx % STATIC_SAMPLES.length];
+      imgSrc = `./samples/${labelName}`;
+    }
+    sampleIdx++;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = async () => {
+      const res = await runOnPhoneSegmentation(img, true);
+      log(`Segmented Mahdia sample '${labelName}' on your Honor phone in ${res.ms.toFixed(1)} ms (${(1000/res.ms).toFixed(1)} FPS, ${res.count} items).`);
+    };
+    img.src = imgSrc;
+  } catch (e) {
+    log("Sample load error: " + e.message);
+  }
+});
+
+document.getElementById("btnBench").addEventListener("click", async () => {
+  if (!session && !serverMode) return;
+  liveRunning = false;
+  const btn = document.getElementById("btnBench");
+  btn.disabled = true;
+  log(`Running Official 60-Frame On-Device Benchmark on your Honor phone (${activeEP} @ ${modelSize}×${modelSize})…\nWarmup: 10 frames…`);
+
+  // Load a real coastal test image if available, else current canvas
+  const srcCanvas = document.createElement("canvas");
+  srcCanvas.width = 640; srcCanvas.height = 640;
+  srcCanvas.getContext("2d").drawImage(canvas, 0, 0, 640, 640);
+
+  for (let w = 0; w < 10; w++) await runOnPhoneSegmentation(srcCanvas, false);
+
+  const latencies = [];
+  for (let i = 0; i < 60; i++) {
+    const r = await runOnPhoneSegmentation(srcCanvas, i % 15 === 0);
+    latencies.push(r.ms);
+    if ((i + 1) % 15 === 0) {
+      log(`Benchmarking frame ${i + 1}/60… Current mean: ${(1000 / (latencies.reduce((a,b)=>a+b,0)/latencies.length)).toFixed(1)} FPS`);
+      await new Promise(r => setTimeout(r, 10));
+    }
+  }
+
+  latencies.sort((a, b) => a - b);
+  const meanMs = latencies.reduce((a, b) => a + b, 0) / latencies.length;
+  const fps = 1000.0 / meanMs;
+  const p50 = latencies[Math.floor(latencies.length * 0.50)];
+  const p95 = latencies[Math.floor(latencies.length * 0.95)];
+
+  lastBenchReport = {
+    team: "ECOVision 4.0",
+    edge_target: "Honor Smartphone (On-Device Mobile Browser / GPU)",
+    user_agent: navigator.userAgent,
+    mobile_gpu: gpuRenderer,
+    execution_provider: serverMode ? "LAPTOP_ASSISTED (network round-trip, NOT on-phone speed)" : activeEP,
+    input_resolution: `${modelSize}x${modelSize}`,
+    model_file: currentModelUrl.split("/").pop(),
+    frames_measured: 60,
+    warmup_frames: 10,
+    metrics: {
+      fps_mean: Number(fps.toFixed(2)),
+      latency_mean_ms: Number(meanMs.toFixed(2)),
+      latency_p50_ms: Number(p50.toFixed(2)),
+      latency_p95_ms: Number(p95.toFixed(2)),
+      speedup_vs_rpi4_2_15fps: Number((fps / 2.15).toFixed(2)) + "x",
+    },
+    timestamp: new Date().toISOString(),
+  };
+
+  document.getElementById("fpsVal").textContent = fps.toFixed(1);
+  document.getElementById("latVal").textContent = p50.toFixed(0);
+  document.getElementById("btnDownloadJson").disabled = false;
+  btn.disabled = false;
+
+  log(
+`================================================
+  HONOR SMARTPHONE EDGE BENCHMARK — ECOVision 4.0
+================================================
+• GPU / SoC    : ${gpuRenderer}
+• Engine       : ONNX Runtime ${activeEP} (${modelSize}×${modelSize})
+• Mean Speed   : ${fps.toFixed(2)} FPS  (${(fps / 2.15).toFixed(1)}× faster than RPi 4!)
+• Median (p50) : ${p50.toFixed(2)} ms
+• 95th % (p95) : ${p95.toFixed(2)} ms
+================================================
+Tap 'Save JSON' to export honor_phone_benchmark.json!`
+  );
+
+  // Also send to local PC server automatically if connected so it saves in honor_phone_deploy/
+  try {
+    await fetch("/api/save_honor_benchmark", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(lastBenchReport),
+    });
+  } catch (_) {}
+});
+
+document.getElementById("btnDownloadJson").addEventListener("click", () => {
+  if (!lastBenchReport) return;
+  const blob = new Blob([JSON.stringify(lastBenchReport, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `honor_phone_benchmark_${modelSize}.json`;
+  a.click();
+});
+
+document.getElementById("confRange").addEventListener("input", (e) => {
+  document.getElementById("confLbl").textContent = Number(e.target.value).toFixed(2);
+});
+document.getElementById("modelSelect").addEventListener("change", () => loadModel());
+
+window.addEventListener("load", async () => {
+  const isLocalPC = (location.hostname === "127.0.0.1" || location.hostname === "localhost");
+  const sel = document.getElementById("modelSelect");
+  sel.value = isLocalPC ? "SERVER_GPU|640" : "/honor-models/ecovision_honor_320.onnx|320";
+  await loadModel();
+  // Auto-load one Mahdia sample frame on startup so the phone screen looks awesome immediately!
+  document.getElementById("btnSample").click();
+});
+</script>
+</body>
+</html>

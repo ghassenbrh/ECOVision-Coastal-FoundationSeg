@@ -1,0 +1,35 @@
+# Raw / derived datasets (GBs) - download via Zenodo 10.5281/zenodo.21965497, HuggingFace or Kaggle
+TUN-MED-MAR-UAV-LITTER/
+datasets/
+
+# Training & runtime scratch artifacts
+runs/
+outputs/ultralytics_cfg/
+outputs/ssl/
+outputs/live_honor_url.txt
+outputs/_peek*.png
+pretrained_cache/
+RPI_USB_TRANSFER/
+
+# Archives (except tiny 42 KB Colab source helper)
+*.zip
+!notebooks/colab_src_bundle.zip
+
+# Environments & IDE caches
+.venv/
+.idea/
+__pycache__/
+*.pyc
+
+# Base pretrained weights (auto-downloaded by Ultralytics)
+/yolo*.pt
+/sam2*.pt
+
+# Avoid duplicate NCNN backup folders
+raspberry_pi_deploy/models/ecovision_ncnn_fp16/
+raspberry_pi_deploy/models/ecovision_student_fp32_ncnn_model/
+
+# Keep release models and showcase media
+!raspberry_pi_deploy/models/
+!honor_phone_deploy/models/
+!showcase_media/

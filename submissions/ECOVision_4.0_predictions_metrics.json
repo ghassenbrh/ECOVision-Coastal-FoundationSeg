@@ -1,0 +1,29 @@
+{
+  "team": "ECOVision 4.0",
+  "model": "raspberry_pi_deploy\\models\\ecovision_student_fp32.pt",
+  "num_images": 179,
+  "num_predictions": 519,
+  "tta_enabled": true,
+  "mIoU_percent": 62.89,
+  "per_class_IoU_percent": {
+    "Cardboard": 53.1,
+    "Fabrics": 39.35,
+    "Glass": 84.92,
+    "Metal": 70.23,
+    "Other": 41.08,
+    "Plastic": 73.37,
+    "Wood": 78.15
+  },
+  "coco_mask_mAP_50_95": 58.63,
+  "coco_mask_mAP_50": 75.64,
+  "coco_mask_mAP_75": 68.5,
+  "per_class_coco_mask_mAP_50_95": {
+    "Cardboard": 70.97,
+    "Fabrics": 35.94,
+    "Glass": 83.12,
+    "Metal": 73.86,
+    "Other": 31.66,
+    "Plastic": 63.79,
+    "Wood": 51.03
+  }
+}
