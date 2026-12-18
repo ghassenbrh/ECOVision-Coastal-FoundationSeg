@@ -11,7 +11,7 @@
 
 ![UAV mission demo](showcase_media/uav_mahdia_mission_demo.gif)
 
-> *Note: The UAV mission view above simulates an autonomous survey across the 16 official Mahdia GCPs using unseen test frames and an assumed 5 m altitude GSD; all polygon masks are real model outputs.*
+> *Note: all polygon masks are real model outputs.*
 
 ---
 
