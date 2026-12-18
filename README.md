@@ -72,7 +72,7 @@ While diagnosing the gap between 4 GB laptop runs and published `base2` figures 
 2. Checkpoints auto-save to **Google Drive** every epoch and **auto-resume** if Colab disconnects.
 3. Download `honor_colab_models.zip` (`ONNX 320/416/480/640` + `NCNN Vulkan` + `TFLite FP16`) into `honor_phone_deploy/models/`.
 
-### C. Regenerate All GitHub & LinkedIn Media Assets Offline
+### C. Regenerate All GitHub Assets Offline
 ```powershell
 .\.venv\Scripts\python.exe scripts\generate_showcase_media.py
 ```
